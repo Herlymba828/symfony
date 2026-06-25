@@ -1,0 +1,153 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Gestion des Utilisateurs - Espace Admin{% endblock %}
+
+{% block body %}
+<div class="page-header mb-4">
+    <div class="d-flex align-items-center justify-content-between">
+        <div>
+            <nav class="breadcrumb mb-3">
+                <span class="breadcrumb-item"><a href="{{ path('product_index') }}">Accueil</a></span>
+                <span class="breadcrumb-item active">Utilisateurs</span>
+            </nav>
+            <h1 class="h2">
+                <i class="bi bi-people-fill me-2"></i>
+                Gestion des Utilisateurs
+            </h1>
+            <p class="text-muted">Total: <strong>{{ total_users }}</strong> utilisateur{{ total_users > 1 ? 's' : '' }}</p>
+        </div>
+        <a href="{{ path('user_new') }}" class="btn btn-primary">
+            <i class="bi bi-person-plus-fill me-2"></i>
+            Nouvel Utilisateur
+        </a>
+    </div>
+</div>
+
+<!-- Filtres & Recherche -->
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="GET" class="row g-3">
+            <div class="col-12 col-md-6">
+                <label class="form-label">
+                    <i class="bi bi-search me-2"></i>
+                    Rechercher par email
+                </label>
+                <input type="text" name="search" class="form-control" placeholder="Email..." value="{{ search }}">
+            </div>
+
+            <div class="col-12 col-md-6">
+                <label class="form-label">
+                    <i class="bi bi-shield-lock me-2"></i>
+                    Filtrer par rôle
+                </label>
+                <select name="role" class="form-select">
+                    <option value="">-- Tous les rôles --</option>
+                    <option value="ROLE_ADMIN" {% if role_filter == 'ROLE_ADMIN' %}selected{% endif %}>
+                        👨‍💼 Administrateur
+                    </option>
+                    <option value="ROLE_MANAGER" {% if role_filter == 'ROLE_MANAGER' %}selected{% endif %}>
+                        📊 Gestionnaire
+                    </option>
+                    <option value="ROLE_SUPPORT" {% if role_filter == 'ROLE_SUPPORT' %}selected{% endif %}>
+                        🎫 Support
+                    </option>
+                    <option value="ROLE_USER" {% if role_filter == 'ROLE_USER' %}selected{% endif %}>
+                        👤 Utilisateur Standard
+                    </option>
+                </select>
+            </div>
+
+            <div class="col-12 d-flex gap-2">
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-funnel me-2"></i>
+                    Appliquer Filtres
+                </button>
+                <a href="{{ path('user_index') }}" class="btn btn-secondary">
+                    <i class="bi bi-arrow-clockwise me-2"></i>
+                    Réinitialiser
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Table des Utilisateurs -->
+<div class="card">
+    {% if users|length > 0 %}
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th><i class="bi bi-hash me-2"></i>ID</th>
+                        <th><i class="bi bi-envelope me-2"></i>Email</th>
+                        <th><i class="bi bi-shield-check me-2"></i>Rôles</th>
+                        <th class="text-center"><i class="bi bi-gear me-2"></i>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for user in users %}
+                        <tr class="align-middle">
+                            <td>
+                                <span class="badge bg-secondary">{{ user.id }}</span>
+                            </td>
+                            <td>
+                                <strong>{{ user.email }}</strong>
+                            </td>
+                            <td>
+                                {% set user_roles = user.getRoles() %}
+                                {% if 'ROLE_ADMIN' in user_roles %}
+                                    <span class="badge bg-danger">
+                                        <i class="bi bi-shield-exclamation me-1"></i>Admin
+                                    </span>
+                                {% endif %}
+                                {% if 'ROLE_MANAGER' in user_roles %}
+                                    <span class="badge bg-warning">
+                                        <i class="bi bi-graph-up me-1"></i>Manager
+                                    </span>
+                                {% endif %}
+                                {% if 'ROLE_SUPPORT' in user_roles %}
+                                    <span class="badge bg-info">
+                                        <i class="bi bi-question-circle me-1"></i>Support
+                                    </span>
+                                {% endif %}
+                                {% if user_roles|length == 1 and 'ROLE_USER' in user_roles %}
+                                    <span class="badge bg-secondary">
+                                        <i class="bi bi-person me-1"></i>Utilisateur
+                                    </span>
+                                {% endif %}
+                            </td>
+                            <td class="text-center">
+                                <a href="{{ path('user_show', {id: user.id}) }}" class="btn btn-sm btn-info" title="Afficher détails">
+                                    <i class="bi bi-eye"></i>
+                                </a>
+                                {% if is_granted('EDIT', user) %}
+                                <a href="{{ path('user_edit', {id: user.id}) }}" class="btn btn-sm btn-warning" title="Modifier">
+                                    <i class="bi bi-pencil"></i>
+                                </a>
+                                {% endif %}
+                                {% if is_granted('DELETE', user) %}
+                                    <form method="POST" action="{{ path('user_delete', {id: user.id}) }}" style="display: inline;" onsubmit="return confirm('Êtes-vous sûr de vouloir supprimer cet utilisateur ?');">
+                                        <input type="hidden" name="_token" value="{{ csrf_token('delete-' ~ user.id) }}">
+                                        <button type="submit" class="btn btn-sm btn-danger" title="Supprimer">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    </form>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="card-body text-center py-5">
+            <i class="bi bi-inbox display-4 text-muted mb-3 d-block"></i>
+            <p class="text-muted">Aucun utilisateur trouvé.</p>
+            <a href="{{ path('user_new') }}" class="btn btn-primary">
+                <i class="bi bi-person-plus me-2"></i>
+                Créer un utilisateur
+            </a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

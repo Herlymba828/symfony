@@ -1,0 +1,36 @@
+{% if stock_alerts.critical_stock|length > 0 %}
+    <div class="alert alert-danger mb-3">
+        <i class="bi bi-x-circle me-2"></i>
+        <strong>{{ stock_alerts.critical_stock|length }}</strong> produit(s) en stock critique
+    </div>
+    <div class="d-flex flex-column gap-2 mb-4">
+        {% for product in stock_alerts.critical_stock %}
+            <div class="d-flex justify-content-between align-items-center p-2 bg-danger bg-opacity-10 rounded">
+                <span class="fw-medium">{{ product.name }}</span>
+                <span class="badge badge-danger">{{ product.quantity }} unités</span>
+            </div>
+        {% endfor %}
+    </div>
+{% endif %}
+
+{% if stock_alerts.low_stock|length > 0 %}
+    <div class="alert alert-warning mb-3">
+        <i class="bi bi-exclamation-triangle me-2"></i>
+        <strong>{{ stock_alerts.low_stock|length }}</strong> produit(s) en stock faible
+    </div>
+    <div class="d-flex flex-column gap-2">
+        {% for product in stock_alerts.low_stock %}
+            <div class="d-flex justify-content-between align-items-center p-2 bg-warning bg-opacity-10 rounded">
+                <span class="fw-medium">{{ product.name }}</span>
+                <span class="badge badge-warning">{{ product.quantity }} unités</span>
+            </div>
+        {% endfor %}
+    </div>
+{% endif %}
+
+{% if stock_alerts.total_low_stock == 0 %}
+    <div class="text-center py-4">
+        <i class="bi bi-check-circle text-success fs-1 mb-2 d-block"></i>
+        <p class="text-success mb-0">Aucune alerte de stock</p>
+    </div>
+{% endif %}

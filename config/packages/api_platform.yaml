@@ -1,0 +1,19 @@
+api_platform:
+    title: 'Symphony Helpdesk API'
+    version: '1.0.0'
+    description: 'API REST de gestion de tickets Helpdesk / Service Desk'
+    defaults:
+        stateless: true
+        cache_headers:
+            vary: ['Content-Type', 'Authorization', 'Origin']
+    formats:
+        jsonld: ['application/ld+json']
+        json: ['application/json']
+    docs_formats:
+        jsonld: ['application/ld+json']
+        jsonopenapi: ['application/vnd.openapi+json']
+        html: ['text/html']
+    swagger:
+        versions: [3]
+    patch_formats:
+        json: ['application/merge-patch+json']

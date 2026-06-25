@@ -1,0 +1,184 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Messagerie - Symphony{% endblock %}
+
+{% block body %}
+<div class="main-content-wrapper">
+    {# ── PAGE HEADER ─────────────────────────────────────────────────────── #}
+    <div class="page-header-card mb-6">
+        <nav class="breadcrumb mb-3" aria-label="Fil d'Ariane">
+            <a href="{{ path('dashboard') }}" class="breadcrumb-item">
+                <i class="bi bi-speedometer2" aria-hidden="true"></i> Dashboard
+            </a>
+            <span class="breadcrumb-separator" aria-hidden="true">/</span>
+            <span class="breadcrumb-item active" aria-current="page">Messagerie</span>
+        </nav>
+        <div class="page-header-inner">
+            <div class="page-header-title">
+                <h1 class="page-title">Messagerie</h1>
+                <p class="page-subtitle">Communiquez avec votre équipe</p>
+            </div>
+            <div class="page-header-actions">
+                <a href="{{ path('conversation_new') }}" class="btn btn-primary">
+                    <i class="bi bi-plus-lg" aria-hidden="true"></i>
+                    <span>Nouvelle conversation</span>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    {# ── MESSAGERIE MAIN CONTENT ───────────────────────────────────────────── #}
+    <div class="card">
+        <div class="card-body p-0" style="display: flex; height: 70vh; overflow: hidden;">
+            {# Conversations List #}
+            <div class="bg-white border-end p-4" style="width: 350px; overflow-y: auto;">
+                {% if conversations is empty %}
+                    <div class="text-center py-8">
+                        <i class="bi bi-inbox text-gray-400 fs-1 mb-3 d-block" aria-hidden="true"></i>
+                        <p class="text-gray-500 mb-0">Aucune conversation</p>
+                        <a href="{{ path('conversation_new') }}" class="btn btn-primary mt-3">
+                            <i class="bi bi-plus-lg me-2" aria-hidden="true"></i> Commencer une conversation
+                        </a>
+                    </div>
+                {% else %}
+                    <div class="d-flex flex-column gap-3">
+                        {% for conversation in conversations %}
+                            {% set isActive = currentConversation is defined and currentConversation.id == conversation.id %}
+                            <a href="{{ path('conversation_show', {id: conversation.id}) }}" 
+                               class="p-3 rounded border {{ isActive ? 'border-primary bg-primary bg-opacity-10' : 'border-gray-200 hover:bg-gray-50' }} text-decoration-none">
+                                <div class="d-flex justify-content-between align-items-center mb-1">
+                                    <span class="fw-semibold text-gray-900">
+                                        {% if conversation.title %}
+                                            {{ conversation.title }}
+                                        {% else %}
+                                            {% for participant in conversation.participants %}
+                                                {% if participant.user != app.user %}
+                                                    {{ participant.user.fullName }}
+                                                {% endif %}
+                                            {% endfor %}
+                                        {% endif %}
+                                    </span>
+                                    {% set unreadCount = conversation.getUnreadCountForUser(app.user) %}
+                                    {% if unreadCount > 0 %}
+                                        <span class="badge bg-primary text-white" style="font-size: 0.7rem;">{{ unreadCount }}</span>
+                                    {% endif %}
+                                </div>
+                                <div class="d-flex justify-content-between align-items-center">
+                                    {% set lastMessage = conversation.lastChatMessage %}
+                                    {% if lastMessage %}
+                                        <span class="text-sm text-gray-500 text-truncate" style="max-width: 200px;">
+                                            {{ lastMessage.author == app.user ? 'Vous: ' : '' }}{{ lastMessage.content }}
+                                        </span>
+                                        <span class="text-xs text-gray-400">
+                                            {{ lastMessage.createdAt|date('H:i') }}
+                                        </span>
+                                    {% else %}
+                                        <span class="text-sm text-gray-500">Aucun message</span>
+                                    {% endif %}
+                                </div>
+                            </a>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            </div>
+
+            {# Chat Window #}
+            <div class="flex-grow-1 d-flex flex-column" style="background: var(--bg-tertiary);">
+                {% if currentConversation is defined %}
+                    {# Chat Header #}
+                    <div class="p-4 border-bottom bg-white">
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="d-flex align-items-center justify-content-center bg-primary bg-opacity-10 rounded-circle" style="width: 48px; height: 48px;">
+                                <span class="fw-semibold text-primary">
+                                    {% if currentConversation.title %}
+                                        {{ currentConversation.title|slice(0, 2)|upper }}
+                                    {% else %}
+                                        {% for participant in currentConversation.participants %}
+                                            {% if participant.user != app.user %}
+                                                {{ participant.user.initials }}
+                                            {% endif %}
+                                        {% endfor %}
+                                    {% endif %}
+                                </span>
+                            </div>
+                            <div class="flex-grow-1">
+                                <h5 class="fw-semibold mb-0 text-gray-900">
+                                    {% if currentConversation.title %}
+                                        {{ currentConversation.title }}
+                                    {% else %}
+                                        {% for participant in currentConversation.participants %}
+                                            {% if participant.user != app.user %}
+                                                {{ participant.user.fullName }}
+                                            {% endif %}
+                                        {% endfor %}
+                                    {% endif %}
+                                </h5>
+                                <span class="text-sm text-gray-500">
+                                    {{ currentConversation.participants|length }} participants
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+
+                    {# Chat Messages #}
+                    <div class="flex-grow-1 p-4 overflow-y-auto" id="chat-messages" style="scroll-behavior: smooth;">
+                        {% if currentConversation.chatMessages is empty %}
+                            <div class="text-center py-8">
+                                <i class="bi bi-chat-dots text-gray-400 fs-1 mb-3 d-block" aria-hidden="true"></i>
+                                <p class="text-gray-500 mb-0">Aucun message pour le moment</p>
+                            </div>
+                        {% else %}
+                            <div class="d-flex flex-column gap-4">
+                                {% for chatMessage in currentConversation.chatMessages %}
+                                    {% include 'message/_chat_message.html.twig' with {chatMessage: chatMessage} only %}
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    {# Chat Input #}
+                    <div class="p-4 border-top bg-white">
+                        <form method="post" action="{{ path('message_send', {id: currentConversation.id}) }}">
+                            <div class="d-flex gap-3">
+                                <div class="flex-grow-1">
+                                    <textarea name="content" 
+                                              class="form-control" 
+                                              placeholder="Écrire un message..." 
+                                              rows="2" 
+                                              required 
+                                              style="resize: none;"></textarea>
+                                </div>
+                                <button type="submit" class="btn btn-primary" style="align-self: flex-end;">
+                                    <i class="bi bi-send" aria-hidden="true"></i>
+                                    <span class="ms-1 d-none d-sm-inline">Envoyer</span>
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                {% else %}
+                    <div class="flex-grow-1 d-flex align-items-center justify-content-center">
+                        <div class="text-center py-8">
+                            <i class="bi bi-chat-square text-gray-400 fs-1 mb-3 d-block" aria-hidden="true"></i>
+                            <h5 class="fw-semibold text-gray-900 mb-1">Sélectionnez une conversation</h5>
+                            <p class="text-gray-500 mb-0">Choisissez une conversation dans la liste de gauche, ou créez-en une nouvelle.</p>
+                        </div>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block javascripts %}
+{{ parent() }}
+<script>
+    // Auto-scroll to bottom of chat
+    document.addEventListener('DOMContentLoaded', function() {
+        const chatMessages = document.getElementById('chat-messages');
+        if (chatMessages) {
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+    });
+</script>
+{% endblock %}

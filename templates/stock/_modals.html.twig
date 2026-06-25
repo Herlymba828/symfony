@@ -1,0 +1,168 @@
+{# ── MODAL: ADD STOCK ─────────────────────────────────────────────────── #}
+<div class="modal fade" id="stockAddModal" tabindex="-1" aria-labelledby="stockAddLabel" aria-modal="true" role="dialog">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <div class="modal-header bg-success bg-opacity-10 border-0">
+                <h5 class="modal-title" id="stockAddLabel">
+                    <i class="bi bi-plus-circle text-success me-2" aria-hidden="true"></i>
+                    Ajouter du stock
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
+            </div>
+            <form method="post" action="{{ path('stock_add', {id: product.id}) }}">
+                <div class="modal-body">
+                    <input type="hidden" name="_token" value="{{ csrf_token('stock_add_' ~ product.id) }}">
+                    <div class="form-group mb-4">
+                        <label class="form-label fw-medium">Quantité à ajouter</label>
+                        <input type="number" class="form-control form-control-lg" name="quantity" min="1" placeholder="Ex: 50" required autofocus>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label fw-medium">Raison de l'entrée</label>
+                        <select name="reason" class="form-select form-select-lg">
+                            <option value="">-- Sélectionner ou laisser vide --</option>
+                            <option value="Commande fournisseur">Commande fournisseur</option>
+                            <option value="Retour client">Retour client</option>
+                            <option value="Correction inventaire">Correction inventaire</option>
+                            <option value="Transfert">Transfert</option>
+                            <option value="Autre">Autre</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer border-0 bg-gray-50">
+                    <button type="button" class="btn btn-ghost" data-bs-dismiss="modal">Annuler</button>
+                    <button type="submit" class="btn btn-success">
+                        <i class="bi bi-check-circle me-1" aria-hidden="true"></i>
+                        Confirmer l'ajout
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+{# ── MODAL: REMOVE STOCK ───────────────────────────────────────────────── #}
+<div class="modal fade" id="stockRemoveModal" tabindex="-1" aria-labelledby="stockRemoveLabel" aria-modal="true" role="dialog">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <div class="modal-header bg-danger bg-opacity-10 border-0">
+                <h5 class="modal-title" id="stockRemoveLabel">
+                    <i class="bi bi-dash-circle text-danger me-2" aria-hidden="true"></i>
+                    Retirer du stock
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
+            </div>
+            <form method="post" action="{{ path('stock_remove', {id: product.id}) }}">
+                <div class="modal-body">
+                    <input type="hidden" name="_token" value="{{ csrf_token('stock_remove_' ~ product.id) }}">
+                    <div class="alert alert-info mb-4">
+                        <i class="bi bi-info-circle me-2" aria-hidden="true"></i>
+                        Stock disponible: <strong>{{ product.quantity }} unités</strong>
+                    </div>
+                    <div class="form-group mb-4">
+                        <label class="form-label fw-medium">Quantité à retirer</label>
+                        <input type="number" class="form-control form-control-lg" name="quantity" min="1" max="{{ product.quantity }}" placeholder="Ex: 25" required autofocus>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label fw-medium">Motif de la sortie</label>
+                        <select name="reason" class="form-select form-select-lg">
+                            <option value="">-- Sélectionner ou laisser vide --</option>
+                            <option value="Vente">Vente</option>
+                            <option value="Casse">Casse</option>
+                            <option value="Vol">Vol</option>
+                            <option value="Retour fournisseur">Retour fournisseur</option>
+                            <option value="Autre">Autre</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer border-0 bg-gray-50">
+                    <button type="button" class="btn btn-ghost" data-bs-dismiss="modal">Annuler</button>
+                    <button type="submit" class="btn btn-danger">
+                        <i class="bi bi-check-circle me-1" aria-hidden="true"></i>
+                        Confirmer la sortie
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+{# ── MODAL: ADJUST STOCK ───────────────────────────────────────────────── #}
+<div class="modal fade" id="stockAdjustModal" tabindex="-1" aria-labelledby="stockAdjustLabel" aria-modal="true" role="dialog">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <div class="modal-header bg-warning bg-opacity-10 border-0">
+                <h5 class="modal-title" id="stockAdjustLabel">
+                    <i class="bi bi-sliders text-warning me-2" aria-hidden="true"></i>
+                    Ajuster le stock
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
+            </div>
+            <form method="post" action="{{ path('stock_adjust', {id: product.id}) }}">
+                <div class="modal-body">
+                    <input type="hidden" name="_token" value="{{ csrf_token('stock_adjust_' ~ product.id) }}">
+                    <div class="alert alert-warning mb-4">
+                        <i class="bi bi-exclamation-triangle me-2" aria-hidden="true"></i>
+                        Stock actuel: <strong>{{ product.quantity }} unités</strong>
+                    </div>
+                    <div class="form-group mb-4">
+                        <label class="form-label fw-medium">Nouveau stock</label>
+                        <input type="number" class="form-control form-control-lg" name="new_quantity" min="0" value="{{ product.quantity }}" required autofocus>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label fw-medium">Raison de l'ajustement</label>
+                        <input type="text" class="form-control" name="reason" placeholder="Ex: Inventaire annuel" required>
+                    </div>
+                </div>
+                <div class="modal-footer border-0 bg-gray-50">
+                    <button type="button" class="btn btn-ghost" data-bs-dismiss="modal">Annuler</button>
+                    <button type="submit" class="btn btn-warning">
+                        <i class="bi bi-check-circle me-1" aria-hidden="true"></i>
+                        Confirmer l'ajustement
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+{# ── MODAL: RETURN STOCK ───────────────────────────────────────────────── #}
+<div class="modal fade" id="stockReturnModal" tabindex="-1" aria-labelledby="stockReturnLabel" aria-modal="true" role="dialog">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <div class="modal-header bg-primary bg-opacity-10 border-0">
+                <h5 class="modal-title" id="stockReturnLabel">
+                    <i class="bi bi-arrow-counterclockwise text-primary me-2" aria-hidden="true"></i>
+                    Retour de produit
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
+            </div>
+            <form method="post" action="{{ path('stock_return', {id: product.id}) }}">
+                <div class="modal-body">
+                    <input type="hidden" name="_token" value="{{ csrf_token('stock_return_' ~ product.id) }}">
+                    <div class="form-group mb-4">
+                        <label class="form-label fw-medium">Quantité retournée</label>
+                        <input type="number" class="form-control form-control-lg" name="quantity" min="1" placeholder="Ex: 5" required autofocus>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label fw-medium">Motif du retour</label>
+                        <select name="reason" class="form-select form-select-lg">
+                            <option value="">-- Sélectionner ou laisser vide --</option>
+                            <option value="Défaut">Défaut de production</option>
+                            <option value="Non conforme">Non conforme</option>
+                            <option value="Retour client">Retour client</option>
+                            <option value="Échange">Échange</option>
+                            <option value="Autre">Autre</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer border-0 bg-gray-50">
+                    <button type="button" class="btn btn-ghost" data-bs-dismiss="modal">Annuler</button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-check-circle me-1" aria-hidden="true"></i>
+                        Confirmer le retour
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

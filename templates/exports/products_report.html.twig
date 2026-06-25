@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Rapport Produits - {{ "now"|date("d/m/Y") }}</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .header { text-align: center; margin-bottom: 30px; }
+        .stats { display: flex; justify-content: space-around; margin-bottom: 30px; }
+        .stat-box { text-align: center; padding: 15px; border: 1px solid #ddd; border-radius: 5px; }
+        .stat-value { font-size: 24px; font-weight: bold; color: #667eea; }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        th, td { padding: 8px; text-align: left; border: 1px solid #ddd; }
+        th { background-color: #f8f9fa; }
+        .critical { color: #dc3545; font-weight: bold; }
+        .low { color: #ffc107; font-weight: bold; }
+        .normal { color: #28a745; }
+        @media print { .no-print { display: none; } }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>Rapport de Gestion des Produits</h1>
+        <p>Généré le {{ "now"|date("d/m/Y à H:i") }}</p>
+    </div>
+
+    <div class="stats">
+        <div class="stat-box">
+            <div class="stat-value">{{ products|length }}</div>
+            <div>Produits total</div>
+        </div>
+        <div class="stat-box">
+            <div class="stat-value">{{ total_value|number_format(0, ',', ' ') }} €</div>
+            <div>Valeur totale</div>
+        </div>
+        <div class="stat-box">
+            <div class="stat-value">{{ critical_stock }}</div>
+            <div>Stock critique</div>
+        </div>
+        <div class="stat-box">
+            <div class="stat-value">{{ low_stock }}</div>
+            <div>Stock faible</div>
+        </div>
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Nom</th>
+                <th>Prix</th>
+                <th>Quantité</th>
+                <th>Valeur</th>
+                <th>Statut</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for product in products %}
+            {% set qty = product.quantity %}
+            {% if qty < 5 %}
+                {% set status_class = 'critical' %}
+                {% set status_label = qty == 0 ? 'Rupture' : 'Critique' %}
+            {% elseif qty < 10 %}
+                {% set status_class = 'low' %}
+                {% set status_label = 'Faible' %}
+            {% else %}
+                {% set status_class = 'normal' %}
+                {% set status_label = 'Normal' %}
+            {% endif %}
+            <tr>
+                <td>{{ product.id }}</td>
+                <td>{{ product.name }}</td>
+                <td>{{ product.price|number_format(2, ',', ' ') }} €</td>
+                <td class="{{ status_class }}">{{ qty }}</td>
+                <td>{{ (product.price * qty)|number_format(2, ',', ' ') }} €</td>
+                <td class="{{ status_class }}">{{ status_label }}</td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+
+    <div style="margin-top: 30px; font-size: 12px; color: #666;">
+        <p><strong>Légende :</strong></p>
+        <p><span class="critical">■</span> Critique : Moins de 5 unités</p>
+        <p><span class="low">■</span> Faible : Entre 5 et 9 unités</p>
+        <p><span class="normal">■</span> Normal : 10 unités ou plus</p>
+    </div>
+</body>
+</html>

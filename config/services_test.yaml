@@ -1,0 +1,10 @@
+services:
+    # Default configuration for test services
+    _defaults:
+        autowire: true
+        autoconfigure: true
+
+    # Load test message handlers
+    App\Tests\MessageHandler\:
+        resource: '../tests/MessageHandler/'
+        tags: ['messenger.message_handler']

@@ -1,0 +1,41 @@
+<div class="kpi-grid">
+    <div class="kpi-card">
+        <div class="kpi-header">
+            <div class="kpi-icon kpi-icon-primary">
+                <i class="bi bi-box-seam"></i>
+            </div>
+        </div>
+        <div class="kpi-value">{{ statistics.total_products }}</div>
+        <div class="kpi-label">Total Produits</div>
+    </div>
+
+    <div class="kpi-card">
+        <div class="kpi-header">
+            <div class="kpi-icon kpi-icon-success">
+                <i class="bi bi-currency-euro"></i>
+            </div>
+        </div>
+        <div class="kpi-value">{{ statistics.total_value|number_format(2) }} €</div>
+        <div class="kpi-label">Valeur Totale</div>
+    </div>
+
+    <div class="kpi-card">
+        <div class="kpi-header">
+            <div class="kpi-icon kpi-icon-info">
+                <i class="bi bi-calculator"></i>
+            </div>
+        </div>
+        <div class="kpi-value">{{ statistics.average_price is defined ? statistics.average_price|number_format(2) ~ ' €' : '-' }}</div>
+        <div class="kpi-label">Prix Moyen</div>
+    </div>
+
+    <div class="kpi-card">
+        <div class="kpi-header">
+            <div class="kpi-icon kpi-icon-warning">
+                <i class="bi bi-exclamation-triangle"></i>
+            </div>
+        </div>
+        <div class="kpi-value">{{ statistics.low_stock_count is defined ? statistics.low_stock_count : '-' }}</div>
+        <div class="kpi-label">Stocks Faibles</div>
+    </div>
+</div>

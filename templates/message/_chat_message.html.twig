@@ -1,0 +1,39 @@
+{% set isOwn = chatMessage.author == app.user %}
+<div class="d-flex {{ isOwn ? 'justify-content-end' : 'justify-content-start' }}">
+    <div class="d-flex gap-3" style="max-width: 70%;">
+        {% if not isOwn %}
+            <div class="d-flex align-items-center justify-content-center bg-primary bg-opacity-10 rounded-circle flex-shrink-0" style="width: 40px; height: 40px;">
+                <span class="fw-semibold text-primary" style="font-size: 0.9rem;">
+                    {{ chatMessage.authorInitials }}
+                </span>
+            </div>
+        {% endif %}
+
+        <div class="{{ isOwn ? 'text-end' : 'text-start' }}">
+            {% if not isOwn %}
+                <div class="text-sm text-gray-600 mb-1">
+                    {{ chatMessage.author.fullName }}
+                </div>
+            {% endif %}
+
+            <div class="p-3 rounded-3 {{ isOwn ? 'bg-primary text-white' : 'bg-white border' }}">
+                {{ chatMessage.content|raw }}
+            </div>
+
+            <div class="text-xs text-gray-400 mt-1">
+                {{ chatMessage.createdAt|date('H:i d/m/Y') }}
+                {% if chatMessage.isEdited %}
+                    <span class="ms-1">(édité)</span>
+                {% endif %}
+            </div>
+        </div>
+
+        {% if isOwn %}
+            <div class="d-flex align-items-center justify-content-center bg-primary rounded-circle flex-shrink-0" style="width: 40px; height: 40px;">
+                <span class="fw-semibold text-white" style="font-size: 0.9rem;">
+                    {{ chatMessage.authorInitials }}
+                </span>
+            </div>
+        {% endif %}
+    </div>
+</div>

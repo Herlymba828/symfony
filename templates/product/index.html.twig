@@ -1,0 +1,468 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Produits{% endblock %}
+
+{% block body %}
+<div class="main-content-wrapper">
+
+    {# ── PAGE HEADER ─────────────────────────────────────────────────────── #}
+    <div class="page-header-card mb-6">
+        <nav class="breadcrumb mb-3" aria-label="Fil d'Ariane">
+            <a href="{{ path('dashboard') }}" class="breadcrumb-item">
+                <i class="bi bi-speedometer2" aria-hidden="true"></i> Dashboard
+            </a>
+            <span class="breadcrumb-separator" aria-hidden="true">/</span>
+            <span class="breadcrumb-item active" aria-current="page">Produits</span>
+        </nav>
+        <div class="page-header-inner">
+            <div class="page-header-title">
+                <h1 class="page-title">Produits</h1>
+                <p class="page-subtitle">
+                    {{ products|length }} produit{{ products|length > 1 ? 's' : '' }} dans le catalogue
+                </p>
+            </div>
+            <div class="page-header-actions">
+                {% if is_granted('ROLE_AGENT') %}
+                <a href="{{ path('product_export', {format: 'csv'}) }}" class="btn btn-secondary" aria-label="Exporter le catalogue en CSV">
+                    <i class="bi bi-download" aria-hidden="true"></i>
+                    <span>Exporter CSV</span>
+                </a>
+                {% endif %}
+                {% if is_granted('ROLE_MANAGER') %}
+                <a href="{{ path('product_new') }}" class="btn btn-primary" aria-label="Créer un nouveau produit">
+                    <i class="bi bi-plus-lg" aria-hidden="true"></i>
+                    <span>Nouveau produit</span>
+                </a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    {# ── KPI CARDS ────────────────────────────────────────────────────────── #}
+    <div class="kpi-grid mb-6" role="region" aria-label="Indicateurs clés">
+        <div class="kpi-card">
+            <div class="kpi-header">
+                <div class="kpi-icon kpi-icon-primary" aria-hidden="true"><i class="bi bi-box-seam"></i></div>
+            </div>
+            <div class="kpi-value" aria-label="{{ statistics.total_products }} produits">{{ statistics.total_products }}</div>
+            <div class="kpi-label">Total produits</div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-header">
+                <div class="kpi-icon kpi-icon-success" aria-hidden="true"><i class="bi bi-currency-euro"></i></div>
+            </div>
+            <div class="kpi-value" aria-label="Valeur totale {{ statistics.total_value|number_format(0) }} euros">{{ statistics.total_value|number_format(0) }} €</div>
+            <div class="kpi-label">Valeur totale</div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-header">
+                <div class="kpi-icon kpi-icon-info" aria-hidden="true"><i class="bi bi-layers"></i></div>
+            </div>
+            <div class="kpi-value" aria-label="{{ statistics.total_quantity }} unités en stock">{{ statistics.total_quantity }}</div>
+            <div class="kpi-label">Unités en stock</div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-header">
+                <div class="kpi-icon kpi-icon-warning" aria-hidden="true"><i class="bi bi-exclamation-triangle"></i></div>
+            </div>
+            <div class="kpi-value" aria-label="{{ statistics.low_stock_products }} produits en stock faible">{{ statistics.low_stock_products }}</div>
+            <div class="kpi-label">Stocks faibles</div>
+        </div>
+    </div>
+
+
+    {# ── FILTERS + VIEW TOGGLE ─────────────────────────────────────────── #}
+    <div class="card mb-6">
+        <div class="card-body">
+            <form method="get" action="{{ path('product_index') }}" id="filterForm" role="search" aria-label="Filtrer les produits">
+                <div class="products-filter-bar">
+                    <div class="filter-search">
+                        <label for="search" class="sr-only">Rechercher un produit</label>
+                        <div class="search-input-wrapper">
+                            <i class="bi bi-search search-icon" aria-hidden="true"></i>
+                            <input type="text" class="form-control" id="search" name="search"
+                                   value="{{ filters.search }}" placeholder="Rechercher un produit..."
+                                   autocomplete="off" aria-label="Rechercher un produit">
+                        </div>
+                    </div>
+                    <div class="filter-selects">
+                        <label for="category" class="sr-only">Catégorie</label>
+                        <select class="form-select" id="category" name="category" aria-label="Filtrer par catégorie">
+                            <option value="">Toutes catégories</option>
+                            {% for category in categories %}
+                                <option value="{{ category.id }}" {% if filters.category == category.id %}selected{% endif %}>
+                                    {{ category.name }}
+                                </option>
+                            {% endfor %}
+                        </select>
+
+                        <label for="brand" class="sr-only">Marque</label>
+                        <select class="form-select" id="brand" name="brand" aria-label="Filtrer par marque">
+                            <option value="">Toutes marques</option>
+                            {% for brand in brands %}
+                                <option value="{{ brand }}" {% if filters.brand == brand %}selected{% endif %}>{{ brand }}</option>
+                            {% endfor %}
+                        </select>
+
+                        <label for="stockStatus" class="sr-only">Statut de stock</label>
+                        <select class="form-select" id="stockStatus" name="stockStatus" aria-label="Filtrer par statut de stock">
+                            <option value="">Tous les stocks</option>
+                            <option value="in_stock"    {% if filters.stockStatus == 'in_stock'    %}selected{% endif %}>En stock</option>
+                            <option value="low_stock"   {% if filters.stockStatus == 'low_stock'   %}selected{% endif %}>Stock faible</option>
+                            <option value="out_of_stock"{% if filters.stockStatus == 'out_of_stock'%}selected{% endif %}>Rupture</option>
+                        </select>
+                    </div>
+                    <div class="filter-actions">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-funnel" aria-hidden="true"></i><span>Filtrer</span>
+                        </button>
+                        <a href="{{ path('product_index') }}" class="btn btn-ghost" aria-label="Réinitialiser les filtres">
+                            <i class="bi bi-x-lg" aria-hidden="true"></i><span>Réinitialiser</span>
+                        </a>
+                    </div>
+                    <div class="view-toggle" role="group" aria-label="Mode d'affichage">
+                        <button type="button" class="view-toggle-btn active" id="gridViewBtn"
+                                aria-pressed="true" aria-label="Affichage en grille" title="Vue grille">
+                            <i class="bi bi-grid-3x3-gap" aria-hidden="true"></i>
+                        </button>
+                        <button type="button" class="view-toggle-btn" id="listViewBtn"
+                                aria-pressed="false" aria-label="Affichage en liste" title="Vue liste">
+                            <i class="bi bi-list-ul" aria-hidden="true"></i>
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+
+    {# ── PRODUCTS GRID ────────────────────────────────────────────────────── #}
+    <div class="card">
+        <div class="card-header">
+            <h2 class="card-title">
+                <i class="bi bi-grid me-2 text-primary" aria-hidden="true"></i>Catalogue produits
+            </h2>
+            <span class="products-count-badge" aria-live="polite">{{ products|length }} produit{{ products|length > 1 ? 's' : '' }}</span>
+        </div>
+        <div class="card-body p-products">
+
+            {# Skeleton loader (masqué après hydratation JS) #}
+            <div class="products-skeleton" id="productsSkeleton" aria-hidden="true">
+                {% for i in 1..8 %}
+                <div class="product-card-skeleton">
+                    <div class="skeleton skeleton-img"></div>
+                    <div class="skeleton-body">
+                        <div class="skeleton skeleton-line w-75"></div>
+                        <div class="skeleton skeleton-line w-50"></div>
+                        <div class="skeleton skeleton-line w-40"></div>
+                        <div class="skeleton skeleton-bar"></div>
+                        <div class="skeleton skeleton-actions"></div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+
+            {# Grille réelle #}
+            <div class="products-grid" id="productsGrid" role="list" aria-label="Liste des produits">
+
+                {% for product in products %}
+
+                {# ── Calcul statut stock ─────────────────────────────────── #}
+                {% set qty = product.quantity %}
+                {% if qty == 0 %}
+                    {% set stockStatus = 'out_of_stock' %}
+                    {% set stockLabel  = 'Rupture' %}
+                    {% set stockColor  = 'danger' %}
+                    {% set stockIcon   = 'bi-x-circle-fill' %}
+                    {% set barClass    = 'bar-critical' %}
+                {% elseif qty <= 5 %}
+                    {% set stockStatus = 'critical' %}
+                    {% set stockLabel  = 'Stock critique' %}
+                    {% set stockColor  = 'danger' %}
+                    {% set stockIcon   = 'bi-exclamation-octagon-fill' %}
+                    {% set barClass    = 'bar-critical' %}
+                {% elseif qty <= 20 %}
+                    {% set stockStatus = 'low' %}
+                    {% set stockLabel  = 'Stock faible' %}
+                    {% set stockColor  = 'warning' %}
+                    {% set stockIcon   = 'bi-exclamation-triangle-fill' %}
+                    {% set barClass    = 'bar-low' %}
+                {% elseif qty <= 50 %}
+                    {% set stockStatus = 'normal' %}
+                    {% set stockLabel  = 'En stock' %}
+                    {% set stockColor  = 'success' %}
+                    {% set stockIcon   = 'bi-check-circle-fill' %}
+                    {% set barClass    = 'bar-normal' %}
+                {% else %}
+                    {% set stockStatus = 'optimal' %}
+                    {% set stockLabel  = 'Stock optimal' %}
+                    {% set stockColor  = 'info' %}
+                    {% set stockIcon   = 'bi-check-circle-fill' %}
+                    {% set barClass    = 'bar-optimal' %}
+                {% endif %}
+
+                {# Capacité max par catégorie ou défaut 100 #}
+                {% set maxStock = product.maxQuantity is defined and product.maxQuantity > 0 ? product.maxQuantity : 100 %}
+                {% set stockPctRaw = ((qty / maxStock) * 100)|round %}
+                {% set stockPct = stockPctRaw > 100 ? 100 : stockPctRaw %}
+
+                {# Initiales pour placeholder #}
+                {% set words = product.name|split(' ') %}
+                {% set initials = words[0]|first|upper ~ (words[1] is defined ? words[1]|first|upper : '') %}
+
+                {# Couleur avatar dérivée de l'id #}
+                {% set avatarColors = ['#6366F1','#8B5CF6','#EC4899','#F59E0B','#10B981','#3B82F6','#EF4444','#14B8A6'] %}
+                {% set avatarColor  = avatarColors[product.id % 8] %}
+
+                <article class="product-card" role="listitem"
+                         data-product-id="{{ product.id }}"
+                         data-stock-status="{{ stockStatus }}"
+                         aria-label="Produit : {{ product.name }}">
+
+
+                    {# ── IMAGE ────────────────────────────────────────────── #}
+                    <div class="pc-image" aria-hidden="true">
+                        {% if product.imageFilename %}
+                            <img src="{{ asset('uploads/products/' ~ product.imageFilename) }}"
+                                 alt=""
+                                 loading="lazy"
+                                 decoding="async"
+                                 class="pc-img"
+                                 onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+                            <div class="pc-placeholder" style="display:none; background:{{ avatarColor }}20;">
+                                <span class="pc-initials" style="color:{{ avatarColor }}">{{ initials }}</span>
+                            </div>
+                        {% else %}
+                            <div class="pc-placeholder" style="background:{{ avatarColor }}18;">
+                                <span class="pc-initials" style="color:{{ avatarColor }}">{{ initials }}</span>
+                                {% if product.category %}
+                                    <span class="pc-category-icon" aria-hidden="true">
+                                        <i class="bi bi-tag"></i>
+                                    </span>
+                                {% endif %}
+                            </div>
+                        {% endif %}
+
+                        {# Badge statut flottant sur l'image #}
+                        <span class="pc-status-badge pc-status-{{ stockStatus }}" aria-label="{{ stockLabel }}">
+                            <i class="bi {{ stockIcon }}" aria-hidden="true"></i>
+                            {{ stockLabel }}
+                        </span>
+                    </div>
+
+                    {# ── BODY ─────────────────────────────────────────────── #}
+                    <div class="pc-body">
+
+                        {# Catégorie #}
+                        {% if product.category %}
+                        <div class="pc-category">
+                            <span class="badge badge-gray">
+                                <i class="bi bi-tag me-1" aria-hidden="true"></i>{{ product.category.name }}
+                            </span>
+                        </div>
+                        {% endif %}
+
+                        {# Titre #}
+                        <h3 class="pc-title">
+                            <a href="{{ path('product_show', {'id': product.id}) }}"
+                               class="pc-title-link"
+                               aria-label="Voir les détails de {{ product.name }}">
+                                {{ product.name }}
+                            </a>
+                        </h3>
+
+                        {# Marque / Modèle #}
+                        {% if product.brand or product.model %}
+                        <p class="pc-brand">
+                            {% if product.brand %}<span>{{ product.brand }}</span>{% endif %}
+                            {% if product.brand and product.model %}<span class="pc-brand-sep" aria-hidden="true">·</span>{% endif %}
+                            {% if product.model %}<span class="pc-model">{{ product.model }}</span>{% endif %}
+                        </p>
+                        {% endif %}
+
+                        {# Prix + Quantité #}
+                        <div class="pc-meta">
+                            <div class="pc-price" aria-label="Prix : {{ product.price|number_format(2, ',', ' ') }} euros">
+                                {{ product.price|number_format(2, ',', '\u00a0') }}&nbsp;€
+                            </div>
+                            <div class="pc-qty" aria-label="{{ qty }} unités en stock">
+                                <i class="bi bi-layers" aria-hidden="true"></i>
+                                <span>{{ qty }}&nbsp;unités</span>
+                            </div>
+                        </div>
+
+                        {# Barre de stock #}
+                        <div class="pc-stock-wrapper">
+                            <div class="pc-stock-header">
+                                <span class="pc-stock-label">Niveau de stock</span>
+                                <span class="pc-stock-ratio" aria-label="{{ qty }} sur {{ maxStock }} unités ({{ stockPct }}%)">
+                                    {{ qty }}&nbsp;<span class="pc-stock-max">/ {{ maxStock }}</span>
+                                    <span class="pc-stock-pct">&nbsp;({{ stockPct }}%)</span>
+                                </span>
+                            </div>
+                            <div class="pc-progress-track"
+                                 role="progressbar"
+                                 aria-valuenow="{{ qty }}"
+                                 aria-valuemin="0"
+                                 aria-valuemax="{{ maxStock }}"
+                                 aria-label="Stock : {{ stockPct }}%"
+                                 title="{{ stockLabel }} — {{ qty }} / {{ maxStock }} unités ({{ stockPct }}%)">
+                                <div class="pc-progress-bar {{ barClass }}" style="width:{{ stockPct }}%"></div>
+                            </div>
+                        </div>
+
+                    </div>
+
+
+                    {# ── FOOTER / ACTIONS ─────────────────────────────────── #}
+                    <div class="pc-footer">
+                        <div class="pc-actions" role="group" aria-label="Actions pour {{ product.name }}">
+                            <a href="{{ path('product_show', {'id': product.id}) }}"
+                               class="pc-action-btn pc-action-view"
+                               aria-label="Voir {{ product.name }}">
+                                <i class="bi bi-eye" aria-hidden="true"></i>
+                                <span>Voir</span>
+                            </a>
+                            {% if is_granted('EDIT', product) %}
+                            <a href="{{ path('product_edit', {'id': product.id}) }}"
+                               class="pc-action-btn pc-action-edit"
+                               aria-label="Modifier {{ product.name }}">
+                                <i class="bi bi-pencil" aria-hidden="true"></i>
+                                <span>Modifier</span>
+                            </a>
+                            {% endif %}
+                            {% if is_granted('DELETE', product) %}
+                            <button type="button"
+                                    class="pc-action-btn pc-action-delete"
+                                    data-bs-toggle="modal"
+                                    data-bs-target="#deleteModal{{ product.id }}"
+                                    aria-label="Supprimer {{ product.name }}"
+                                    aria-haspopup="dialog">
+                                <i class="bi bi-trash" aria-hidden="true"></i>
+                                <span>Supprimer</span>
+                            </button>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                </article>
+
+                {% else %}
+                {# ── EMPTY STATE ───────────────────────────────────────────── #}
+                <div class="products-empty" role="status">
+                    <div class="products-empty-icon" aria-hidden="true">
+                        <i class="bi bi-box-seam"></i>
+                    </div>
+                    <h3 class="products-empty-title">Aucun produit trouvé</h3>
+                    <p class="products-empty-text">
+                        {% if filters.search or filters.category or filters.stockStatus %}
+                            Aucun résultat pour ces filtres.
+                            <a href="{{ path('product_index') }}">Réinitialiser les filtres</a>
+                        {% else %}
+                            Le catalogue est vide.
+                        {% endif %}
+                    </p>
+                    {% if is_granted('ROLE_MANAGER') %}
+                    <a href="{{ path('product_new') }}" class="btn btn-primary mt-4">
+                        <i class="bi bi-plus-lg me-2" aria-hidden="true"></i>Créer le premier produit
+                    </a>
+                    {% endif %}
+                </div>
+                {% endfor %}
+
+            </div>{# /products-grid #}
+        </div>
+    </div>
+
+
+    {# ── DELETE MODALS ────────────────────────────────────────────────────── #}
+    {% for product in products %}
+    {% if is_granted('DELETE', product) %}
+    <div class="modal fade" id="deleteModal{{ product.id }}" tabindex="-1"
+         aria-labelledby="deleteModalLabel{{ product.id }}" aria-modal="true" role="dialog">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header border-0 pb-0">
+                    <div class="modal-delete-icon" aria-hidden="true">
+                        <i class="bi bi-exclamation-triangle-fill"></i>
+                    </div>
+                    <button type="button" class="btn-close ms-auto" data-bs-dismiss="modal"
+                            aria-label="Fermer la boîte de dialogue"></button>
+                </div>
+                <div class="modal-body pt-3">
+                    <h5 class="modal-title" id="deleteModalLabel{{ product.id }}">Supprimer ce produit ?</h5>
+                    <p class="text-secondary mt-2">
+                        Le produit <strong>{{ product.name }}</strong> sera définitivement supprimé.
+                        <br><small class="text-danger">Cette action est irréversible.</small>
+                    </p>
+                </div>
+                <div class="modal-footer border-0">
+                    <button type="button" class="btn btn-ghost" data-bs-dismiss="modal">Annuler</button>
+                    <form method="post" action="{{ path('product_delete', {'id': product.id}) }}" style="display:inline">
+                        <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ product.id) }}">
+                        <button type="submit" class="btn btn-danger">
+                            <i class="bi bi-trash me-1" aria-hidden="true"></i>Supprimer
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+    {% endfor %}
+
+</div>{# /main-content-wrapper #}
+{% endblock %}
+
+
+{% block javascripts %}
+<script>
+(function () {
+    'use strict';
+
+    // ── Masquer le skeleton quand le DOM est prêt ──────────────────────────
+    const skeleton = document.getElementById('productsSkeleton');
+    const grid     = document.getElementById('productsGrid');
+    if (skeleton && grid) {
+        skeleton.style.display = 'none';
+        grid.style.display     = '';
+    }
+
+    // ── Toggle vue grille / liste ──────────────────────────────────────────
+    const gridBtn = document.getElementById('gridViewBtn');
+    const listBtn = document.getElementById('listViewBtn');
+
+    function setView(view) {
+        if (!grid) return;
+        const isGrid = view === 'grid';
+        grid.classList.toggle('products-grid--list', !isGrid);
+        gridBtn.classList.toggle('active', isGrid);
+        listBtn.classList.toggle('active', !isGrid);
+        gridBtn.setAttribute('aria-pressed', String(isGrid));
+        listBtn.setAttribute('aria-pressed', String(!isGrid));
+        try { localStorage.setItem('products_view', view); } catch (e) {}
+    }
+
+    // Restaurer la préférence
+    try {
+        const saved = localStorage.getItem('products_view');
+        if (saved === 'list') setView('list');
+    } catch (e) {}
+
+    if (gridBtn) gridBtn.addEventListener('click', () => setView('grid'));
+    if (listBtn) listBtn.addEventListener('click', () => setView('list'));
+
+    // ── Filtrage auto à la saisie (debounce 400ms) ─────────────────────────
+    const searchInput = document.getElementById('search');
+    let debounceTimer;
+    if (searchInput) {
+        searchInput.addEventListener('input', function () {
+            clearTimeout(debounceTimer);
+            debounceTimer = setTimeout(() => {
+                document.getElementById('filterForm').submit();
+            }, 400);
+        });
+    }
+})();
+</script>
+{% endblock %}

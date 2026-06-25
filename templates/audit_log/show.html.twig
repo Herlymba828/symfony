@@ -1,0 +1,137 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Détails du Log #{{ log.id }}{% endblock %}
+
+{% block body %}
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1>📋 Détails du Log #{{ log.id }}</h1>
+        <a href="{{ path('audit_log_index') }}" class="btn btn-secondary">
+            ← Retour à la liste
+        </a>
+    </div>
+
+    <div class="row">
+        <!-- Informations générales -->
+        <div class="col-md-6">
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">Informations générales</h5>
+                </div>
+                <div class="card-body">
+                    <table class="table table-borderless">
+                        <tr>
+                            <th>ID:</th>
+                            <td>{{ log.id }}</td>
+                        </tr>
+                        <tr>
+                            <th>Action:</th>
+                            <td>
+                                {% set badgeColor = 'info' %}
+                                {% if log.action == 'CREATE' %}
+                                    {% set badgeColor = 'success' %}
+                                {% elseif log.action == 'UPDATE' %}
+                                    {% set badgeColor = 'warning' %}
+                                {% elseif log.action == 'DELETE' %}
+                                    {% set badgeColor = 'danger' %}
+                                {% endif %}
+                                <span class="badge bg-{{ badgeColor }}">
+                                    {{ log.action }}
+                                </span>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>Date:</th>
+                            <td>{{ log.createdAt|date('d/m/Y H:i:s') }}</td>
+                        </tr>
+                        <tr>
+                            <th>Utilisateur:</th>
+                            <td>{{ log.userEmail }} (ID: {{ log.userId }})</td>
+                        </tr>
+                        <tr>
+                            <th>Adresse IP:</th>
+                            <td>{{ log.ipAddress }}</td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Informations sur l'entité -->
+        <div class="col-md-6">
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">Entité concernée</h5>
+                </div>
+                <div class="card-body">
+                    <table class="table table-borderless">
+                        <tr>
+                            <th>Type:</th>
+                            <td>{{ log.entityType|default('-') }}</td>
+                        </tr>
+                        <tr>
+                            <th>ID:</th>
+                            <td>{{ log.entityId|default('-') }}</td>
+                        </tr>
+                        {% if log.entityType == 'Product' and log.entityId %}
+                            <tr>
+                                <th>Lien:</th>
+                                <td>
+                                    <a href="{{ path('product_show', {'id': log.entityId}) }}" 
+                                       class="btn btn-sm btn-primary">
+                                        Voir le produit
+                                    </a>
+                                </td>
+                            </tr>
+                        {% endif %}
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Changements -->
+    {% if changes %}
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0">Changements</h5>
+            </div>
+            <div class="card-body">
+                <pre class="bg-light p-3 rounded">{{ changes|json_encode(constant('JSON_PRETTY_PRINT')) }}</pre>
+            </div>
+        </div>
+    {% endif %}
+
+    <!-- User Agent -->
+    {% if log.userAgent %}
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0">User Agent</h5>
+            </div>
+            <div class="card-body">
+                <code>{{ log.userAgent }}</code>
+            </div>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block javascripts %}
+<script>
+function getActionBadgeColor(action) {
+    const colors = {
+        'create': 'success',
+        'update': 'warning',
+        'delete': 'danger',
+        'read': 'info',
+        'login': 'primary',
+        'logout': 'secondary',
+        'export': 'dark',
+        'import': 'dark',
+        'stock_update': 'warning',
+        'stock_alert': 'danger'
+    };
+    return colors[action] || 'secondary';
+}
+</script>
+{% endblock %}

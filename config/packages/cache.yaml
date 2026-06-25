@@ -1,0 +1,29 @@
+framework:
+    cache:
+        # Unique name of your app: used to compute stable namespaces for cache keys.
+        prefix_seed: symphony_project
+
+        # The "app" cache stores to the filesystem by default.
+        # The data in this cache should persist between deploys.
+        # Other options include:
+
+        app: cache.adapter.filesystem
+
+        # Redis (uncomment if you want to use Redis for better performance)
+        #app: cache.adapter.redis
+        #default_redis_provider: redis://localhost
+
+        # APCu (not recommended with heavy random-write workloads as memory fragmentation can cause perf issues)
+        #app: cache.adapter.apcu
+
+        # Namespaced pools use the above "app" backend by default
+        pools:
+            product_search_cache:
+                adapter: cache.adapter.filesystem
+                default_lifetime: 3600
+            dashboard_cache:
+                adapter: cache.adapter.filesystem
+                default_lifetime: 600 # 10 minutes for stats that change less frequently
+            stock_cache:
+                adapter: cache.adapter.filesystem
+                default_lifetime: 300 # 5 minutes for stock data that changes more often

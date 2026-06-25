@@ -1,0 +1,144 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Tickets{% endblock %}
+
+{% block body %}
+<div class="main-content-wrapper">
+
+    {# ── PAGE HEADER ─────────────────────────────────────────────────────── #}
+    <div class="page-header-card mb-6">
+        <nav class="breadcrumb mb-3" aria-label="Fil d'Ariane">
+            <a href="{{ path('dashboard') }}" class="breadcrumb-item">
+                <i class="bi bi-speedometer2" aria-hidden="true"></i> Dashboard
+            </a>
+            <span class="breadcrumb-separator" aria-hidden="true">/</span>
+            <span class="breadcrumb-item active" aria-current="page">Tickets</span>
+        </nav>
+        <div class="page-header-inner">
+            <div class="page-header-title">
+                <h1 class="page-title">Tickets</h1>
+                <p class="page-subtitle">Suivez les demandes et incidents</p>
+            </div>
+            <div class="page-header-actions">
+                <a href="{{ path('ticket_new') }}" class="btn btn-primary">
+                    <i class="bi bi-plus-lg" aria-hidden="true"></i>
+                    <span>Créer un ticket</span>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    {# ── TICKETS LIST ────────────────────────────────────────────────────── #}
+    <div class="card">
+        <div class="card-header">
+            <h3 class="card-title">
+                <i class="bi bi-ticket-detailed me-2 text-primary" aria-hidden="true"></i>Tous les tickets
+            </h3>
+            <span class="products-count-badge" aria-live="polite">{{ tickets|length }} ticket(s)</span>
+        </div>
+        <div class="card-body p-products">
+            {% if tickets|length > 0 %}
+                <div class="table-container">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Titre</th>
+                                <th>Statut</th>
+                                <th>Priorité</th>
+                                <th>Reporter</th>
+                                {% if is_granted('ROLE_SUPPORT') %}
+                                    <th>Assigné</th>
+                                {% endif %}
+                                <th>Mis à jour</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for ticket in tickets %}
+                                {% if is_granted('VIEW', ticket) %}
+                                    <tr>
+                                        <td>
+                                            <span class="badge badge-gray">#{{ ticket.id }}</span>
+                                        </td>
+                                        <td>{{ ticket.title }}</td>
+                                        <td>
+                                            {% set s = ticket.status.value|lower %}
+                                            {% if s == 'open' %}
+                                                <span class="badge badge-info">Ouvert</span>
+                                            {% elseif s == 'assigned' %}
+                                                <span class="badge badge-primary">Assigné</span>
+                                            {% elseif s == 'in_progress' %}
+                                                <span class="badge badge-warning">En cours</span>
+                                            {% elseif s == 'pending' %}
+                                                <span class="badge badge-gray">En attente</span>
+                                            {% elseif s == 'resolved' %}
+                                                <span class="badge badge-success">Résolu</span>
+                                            {% elseif s == 'closed' %}
+                                                <span class="badge badge-gray">Fermé</span>
+                                            {% elseif s == 'rejected' %}
+                                                <span class="badge badge-danger">Rejeté</span>
+                                            {% else %}
+                                                <span class="badge badge-gray">{{ ticket.status.value|lower|capitalize }}</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            {% set p = ticket.priority.value|lower %}
+                                            {% if p == 'critical' %}
+                                                <span class="badge badge-danger">Critique</span>
+                                            {% elseif p == 'high' %}
+                                                <span class="badge badge-danger">Haute</span>
+                                            {% elseif p == 'medium' %}
+                                                <span class="badge badge-warning">Moyenne</span>
+                                            {% elseif p == 'low' %}
+                                                <span class="badge badge-info">Basse</span>
+                                            {% else %}
+                                                <span class="badge badge-gray">{{ ticket.priority.value|lower|capitalize }}</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>{{ ticket.reporter.email }}</td>
+                                        {% if is_granted('ROLE_SUPPORT') %}
+                                            <td>{{ ticket.assignee ? ticket.assignee.email : 'Aucun' }}</td>
+                                        {% endif %}
+                                        <td>
+                                            <div class="text-sm">{{ ticket.updatedAt|date('d/m/Y') }}</div>
+                                            <div class="text-gray-500 text-sm">{{ ticket.updatedAt|date('H:i') }}</div>
+                                        </td>
+                                        <td>
+                                            <div class="table-actions">
+                                                <a href="{{ path('ticket_show', {'id': ticket.id}) }}" class="table-action-btn" aria-label="Voir">
+                                                    <i class="bi bi-eye" aria-hidden="true"></i>
+                                                </a>
+                                                {% if is_granted('EDIT', ticket) %}
+                                                    <a href="{{ path('ticket_edit', {'id': ticket.id}) }}" class="table-action-btn" aria-label="Modifier">
+                                                        <i class="bi bi-pencil" aria-hidden="true"></i>
+                                                    </a>
+                                                {% endif %}
+                                                {% if is_granted('DELETE', ticket) %}
+                                                    <form method="post" action="{{ path('ticket_delete', {'id': ticket.id}) }}" onsubmit="return confirm('Supprimer ce ticket ?');" style="display: inline;">
+                                                        <input type="hidden" name="_token" value="{{ csrf_token('delete_ticket' ~ ticket.id) }}">
+                                                        <button class="table-action-btn danger" aria-label="Supprimer">
+                                                            <i class="bi bi-trash" aria-hidden="true"></i>
+                                                        </button>
+                                                    </form>
+                                                {% endif %}
+                                            </div>
+                                        </td>
+                                    </tr>
+                                {% endif %}
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="products-empty" role="status">
+                    <div class="products-empty-icon" aria-hidden="true">
+                        <i class="bi bi-inbox"></i>
+                    </div>
+                    <h3 class="products-empty-title">Aucun ticket trouvé</h3>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

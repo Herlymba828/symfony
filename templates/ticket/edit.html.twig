@@ -1,0 +1,98 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Modifier le ticket #{{ ticket.id }}{% endblock %}
+
+{% block body %}
+<div class="main-content-wrapper">
+
+    {# ── PAGE HEADER ─────────────────────────────────────────────────────── #}
+    <div class="page-header-card mb-6">
+        <nav class="breadcrumb mb-3" aria-label="Fil d'Ariane">
+            <a href="{{ path('dashboard') }}" class="breadcrumb-item">
+                <i class="bi bi-speedometer2" aria-hidden="true"></i> Dashboard
+            </a>
+            <span class="breadcrumb-separator" aria-hidden="true">/</span>
+            <a href="{{ path('ticket_index') }}" class="breadcrumb-item">
+                <i class="bi bi-ticket-detailed" aria-hidden="true"></i> Tickets
+            </a>
+            <span class="breadcrumb-separator" aria-hidden="true">/</span>
+            <a href="{{ path('ticket_show', {'id': ticket.id}) }}" class="breadcrumb-item">
+                Ticket #{{ ticket.id }}
+            </a>
+            <span class="breadcrumb-separator" aria-hidden="true">/</span>
+            <span class="breadcrumb-item active" aria-current="page">Modifier</span>
+        </nav>
+        <div class="page-header-inner">
+            <div class="page-header-title">
+                <h1 class="page-title">Modifier le ticket</h1>
+                <p class="page-subtitle">#{{ ticket.id }} - {{ ticket.title }}</p>
+            </div>
+            <div class="page-header-actions">
+                <a href="{{ path('ticket_show', {'id': ticket.id}) }}" class="btn btn-secondary">
+                    <i class="bi bi-arrow-left" aria-hidden="true"></i>
+                    <span>Retour</span>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    {# ── FORM CARD ────────────────────────────────────────────────────────── #}
+    <div class="card">
+        <div class="card-header">
+            <h3 class="card-title">
+                <i class="bi bi-ticket-detailed me-2 text-primary" aria-hidden="true"></i>Modifier le ticket
+            </h3>
+        </div>
+        <div class="card-body">
+            {{ form_start(form) }}
+                <div class="row g-4">
+                    <div class="col-lg-12">
+                        <div class="form-group">
+                            {{ form_label(form.title) }}
+                            {{ form_widget(form.title, {'attr': {'class': 'form-control'}}) }}
+                            {{ form_errors(form.title) }}
+                        </div>
+                    </div>
+                    <div class="col-lg-12">
+                        <div class="form-group">
+                            {{ form_label(form.description) }}
+                            {{ form_widget(form.description, {'attr': {'class': 'form-control form-textarea', 'rows': 6}}) }}
+                            {{ form_errors(form.description) }}
+                        </div>
+                    </div>
+                    <div class="col-lg-6">
+                        <div class="form-group">
+                            {{ form_label(form.priority) }}
+                            {{ form_widget(form.priority, {'attr': {'class': 'form-select'}}) }}
+                            {{ form_errors(form.priority) }}
+                        </div>
+                    </div>
+                    <div class="col-lg-6">
+                        <div class="form-group">
+                            {{ form_label(form.status) }}
+                            {{ form_widget(form.status, {'attr': {'class': 'form-select'}}) }}
+                            {{ form_errors(form.status) }}
+                        </div>
+                    </div>
+                    <div class="col-lg-12">
+                        <div class="form-group">
+                            {{ form_label(form.assignee) }}
+                            {{ form_widget(form.assignee, {'attr': {'class': 'form-select'}}) }}
+                            {{ form_errors(form.assignee) }}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="d-flex justify-content-end gap-3 mt-4 pt-4 border-top">
+                    <a href="{{ path('ticket_show', {'id': ticket.id}) }}" class="btn btn-ghost">
+                        <i class="bi bi-x-circle me-2" aria-hidden="true"></i>Annuler
+                    </a>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-check-circle me-2" aria-hidden="true"></i>Enregistrer
+                    </button>
+                </div>
+            {{ form_end(form) }}
+        </div>
+    </div>
+</div>
+{% endblock %}

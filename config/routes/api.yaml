@@ -1,0 +1,4 @@
+# Configuration des routes API
+api:
+    resource: '../../src/Controller/Api/'
+    type: attribute

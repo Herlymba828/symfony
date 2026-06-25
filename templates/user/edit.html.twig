@@ -1,0 +1,184 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Modifier {{ user.email }}{% endblock %}
+
+{% block body %}
+<div class="page-header mb-4">
+    <nav class="breadcrumb mb-3">
+        <span class="breadcrumb-item"><a href="{{ path('user_index') }}">Utilisateurs</a></span>
+        <span class="breadcrumb-item"><a href="{{ path('user_show', {id: user.id}) }}">{{ user.email }}</a></span>
+        <span class="breadcrumb-item active">Modifier</span>
+    </nav>
+    <div class="d-flex align-items-center justify-content-between">
+        <h1 class="h2">
+            <i class="bi bi-pencil-square me-2"></i>
+            Modifier l'Utilisateur: {{ user.email }}
+        </h1>
+        <a href="{{ path('user_show', {id: user.id}) }}" class="btn btn-secondary">
+            <i class="bi bi-arrow-left me-2"></i>
+            Annuler
+        </a>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-12 col-lg-8 mx-auto">
+        <div class="card">
+            <div class="card-body">
+                {{ form_start(form, {'attr': {'class': 'form', 'novalidate': true}}) }}
+
+                <!-- Email -->
+                <div class="form-group mb-4">
+                    {{ form_label(form.email, 'Adresse Email', {'label_attr': {'class': 'form-label fw-semibold'}}) }}
+                    {{ form_widget(form.email, {'attr': {'class': 'form-control form-control-lg', 'placeholder': 'user@example.com'}}) }}
+                    {{ form_errors(form.email, {'attr': {'class': 'invalid-feedback d-block'}}) }}
+                    <small class="text-muted">
+                        <i class="bi bi-info-circle me-1"></i>
+                        L'email est l'identifiant unique pour la connexion.
+                    </small>
+                </div>
+
+                <!-- Mot de Passe (Optionnel) -->
+                <div class="form-group mb-4">
+                    <label class="form-label fw-semibold">
+                        <i class="bi bi-key me-2"></i>
+                        Mot de Passe (Optionnel)
+                    </label>
+                    
+                    <div class="alert alert-info mb-3">
+                        <i class="bi bi-info-circle me-2"></i>
+                        Laissez vide pour garder le mot de passe actuel.
+                    </div>
+
+                    <div class="row g-3">
+                        <div class="col-12">
+                            {{ form_widget(form.plainPassword.first, {'attr': {'class': 'form-control form-control-lg', 'placeholder': 'Nouveau mot de passe (optionnel)', 'autocomplete': 'new-password'}}) }}
+                            {{ form_errors(form.plainPassword.first, {'attr': {'class': 'invalid-feedback d-block'}}) }}
+                            <small class="text-muted d-block mt-2">
+                                <i class="bi bi-shield-check me-1"></i>
+                                Minimum 8 caractères si modifié.
+                            </small>
+                        </div>
+                        <div class="col-12">
+                            {{ form_widget(form.plainPassword.second, {'attr': {'class': 'form-control form-control-lg', 'placeholder': 'Confirmez le nouveau mot de passe', 'autocomplete': 'new-password'}}) }}
+                            {{ form_errors(form.plainPassword.second, {'attr': {'class': 'invalid-feedback d-block'}}) }}
+                        </div>
+                    </div>
+                    {{ form_errors(form.plainPassword, {'attr': {'class': 'invalid-feedback d-block'}}) }}
+                </div>
+
+                <!-- Rôles -->
+                <div class="form-group mb-4">
+                    <label class="form-label fw-semibold mb-3">
+                        <i class="bi bi-shield-lock me-2"></i>
+                        Rôles et Permissions
+                    </label>
+                    
+                    <div class="card bg-light">
+                        <div class="card-body">
+                            <div class="form-check mb-3">
+                                <input type="checkbox" id="roles_0" name="user[roles][]" value="ROLE_ADMIN" class="form-check-input" {% if 'ROLE_ADMIN' in user.getRoles() %}checked{% endif %}>
+                                <label class="form-check-label" for="roles_0">
+                                    <strong>👨‍💼 Administrateur (ROLE_ADMIN)</strong>
+                                    <br>
+                                    <small class="text-muted">Accès complet : gestion des utilisateurs, produits, stocks, configuration.</small>
+                                </label>
+                            </div>
+
+                            <div class="form-check mb-3">
+                                <input type="checkbox" id="roles_1" name="user[roles][]" value="ROLE_MANAGER" class="form-check-input" {% if 'ROLE_MANAGER' in user.getRoles() %}checked{% endif %}>
+                                <label class="form-check-label" for="roles_1">
+                                    <strong>📊 Gestionnaire (ROLE_MANAGER)</strong>
+                                    <br>
+                                    <small class="text-muted">Gestion des produits, stocks et catégories.</small>
+                                </label>
+                            </div>
+
+                            <div class="form-check mb-3">
+                                <input type="checkbox" id="roles_2" name="user[roles][]" value="ROLE_SUPPORT" class="form-check-input" {% if 'ROLE_SUPPORT' in user.getRoles() %}checked{% endif %}>
+                                <label class="form-check-label" for="roles_2">
+                                    <strong>🎫 Support (ROLE_SUPPORT)</strong>
+                                    <br>
+                                    <small class="text-muted">Gestion des tickets et support client.</small>
+                                </label>
+                            </div>
+
+                            <div class="form-check">
+                                <input type="checkbox" id="roles_3" name="user[roles][]" value="ROLE_USER" class="form-check-input" checked disabled>
+                                <label class="form-check-label" for="roles_3">
+                                    <strong>👤 Utilisateur Standard (ROLE_USER)</strong>
+                                    <br>
+                                    <small class="text-muted">Toujours inclus. Inclus automatiquement.</small>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    {{ form_errors(form.roles, {'attr': {'class': 'invalid-feedback d-block'}}) }}
+                </div>
+
+                <!-- Boutons -->
+                <div class="d-flex gap-2 pt-3">
+                    <button type="submit" class="btn btn-primary btn-lg flex-grow-1">
+                        <i class="bi bi-check-circle me-2"></i>
+                        Enregistrer les Modifications
+                    </button>
+                    <a href="{{ path('user_show', {id: user.id}) }}" class="btn btn-secondary btn-lg">
+                        <i class="bi bi-x-circle me-2"></i>
+                        Annuler
+                    </a>
+                </div>
+
+                {{ form_end(form) }}
+            </div>
+        </div>
+
+        <!-- Info Complémentaire -->
+        <div class="alert alert-info mt-4">
+            <i class="bi bi-info-circle me-2"></i>
+            <strong>💡 Note :</strong>
+            Les modifications sont appliquées immédiatement. 
+            {% if app.user.id == user.id %}
+                Les changements de rôle prendront effet à la prochaine connexion.
+            {% endif %}
+        </div>
+
+        <!-- Actions Supplémentaires -->
+        <div class="card mt-4 bg-light border-0">
+            <div class="card-body">
+                <h5 class="card-title mb-3">
+                    <i class="bi bi-lightning-charge me-2"></i>
+                    Actions Supplémentaires
+                </h5>
+                
+                <div class="d-grid gap-2">
+                    {% if app.user.id != user.id %}
+                        <form method="POST" action="{{ path('user_reset_password', {id: user.id}) }}" onsubmit="return confirm('Êtes-vous sûr de vouloir réinitialiser le mot de passe ?');">
+                            <input type="hidden" name="_token" value="{{ csrf_token('reset-' ~ user.id) }}">
+                            <button type="submit" class="btn btn-outline-warning">
+                                <i class="bi bi-key me-2"></i>
+                                Réinitialiser le Mot de Passe
+                            </button>
+                        </form>
+                    {% endif %}
+
+                    <form method="POST" action="{{ path('user_delete', {id: user.id}) }}" onsubmit="return confirm('Êtes-vous sûr de vouloir supprimer cet utilisateur ?');" style="display: inline;">
+                        <input type="hidden" name="_token" value="{{ csrf_token('delete-' ~ user.id) }}">
+                        {% if app.user.id != user.id %}
+                            <button type="submit" class="btn btn-outline-danger w-100">
+                                <i class="bi bi-trash me-2"></i>
+                                Supprimer l'Utilisateur
+                            </button>
+                        {% else %}
+                            <button type="button" class="btn btn-outline-danger w-100" disabled title="Vous ne pouvez pas supprimer votre propre compte">
+                                <i class="bi bi-trash me-2"></i>
+                                Supprimer l'Utilisateur (Désactivé)
+                            </button>
+                        {% endif %}
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 8px 8px 0 0;
+            text-align: center;
+        }
+        .content {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 0 0 8px 8px;
+        }
+        .alert-section {
+            background: white;
+            margin: 15px 0;
+            padding: 15px;
+            border-radius: 6px;
+            border-left: 4px solid #dc3545;
+        }
+        .alert-section.critical {
+            border-left-color: #dc3545;
+        }
+        .alert-section.low {
+            border-left-color: #ffc107;
+        }
+        .product-item {
+            padding: 10px;
+            border-bottom: 1px solid #e9ecef;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .product-item:last-child {
+            border-bottom: none;
+        }
+        .product-name {
+            font-weight: bold;
+        }
+        .quantity {
+            padding: 4px 12px;
+            border-radius: 20px;
+            color: white;
+            font-weight: bold;
+        }
+        .quantity.critical {
+            background-color: #dc3545;
+        }
+        .quantity.low {
+            background-color: #ffc107;
+            color: #333;
+        }
+        .footer {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 12px;
+            color: #6c757d;
+        }
+        h2 {
+            color: #495057;
+            margin-top: 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1 style="margin: 0;">⚠️ Alerte Stock</h1>
+        <p style="margin: 5px 0 0 0;">Produits nécessitant une attention</p>
+    </div>
+    
+    <div class="content">
+        <p>Bonjour,</p>
+        <p>Certains produits de votre inventaire nécessitent une attention immédiate :</p>
+
+        {% if criticalProducts|length > 0 %}
+            <div class="alert-section critical">
+                <h2>🚨 Stock Critique (≤ {{ criticalThreshold }} unités)</h2>
+                {% for product in criticalProducts %}
+                    <div class="product-item">
+                        <span class="product-name">{{ product.name }}</span>
+                        <span class="quantity critical">{{ product.quantity }} unité(s)</span>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        {% if lowStockProducts|length > 0 %}
+            <div class="alert-section low">
+                <h2>⚠️ Stock Faible ({{ criticalThreshold + 1 }}-{{ lowThreshold }} unités)</h2>
+                {% for product in lowStockProducts %}
+                    <div class="product-item">
+                        <span class="product-name">{{ product.name }}</span>
+                        <span class="quantity low">{{ product.quantity }} unité(s)</span>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        <p><strong>Action recommandée :</strong> Veuillez réapprovisionner ces produits dès que possible pour éviter toute rupture de stock.</p>
+        
+        <p>
+            <a href="{{ url('product_index') }}" 
+               style="display: inline-block; background: #667eea; color: white; padding: 10px 20px; text-decoration: none; border-radius: 5px;">
+                Voir tous les produits
+            </a>
+        </p>
+    </div>
+
+    <div class="footer">
+        <p>Ce message a été généré automatiquement par le système de gestion.</p>
+        <p>Ne pas répondre à ce message.</p>
+    </div>
+</body>
+</html>

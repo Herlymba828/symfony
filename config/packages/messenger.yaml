@@ -1,0 +1,127 @@
+framework:
+    messenger:
+        # Transport de dead-letter : tous les messages qui ont épuisé leurs retries atterrissent ici
+        failure_transport: failed
+
+        transports:
+            # File principale — persistée en base Doctrine (SQLite en dev, configurable via DSN)
+            async:
+                dsn: '%env(MESSENGER_TRANSPORT_DSN)%'
+                options:
+                    queue_name: default
+                retry_strategy:
+                    max_retries: 3
+                    delay: 1000        # 1s avant le 1er retry
+                    multiplier: 2      # 1s → 2s → 4s
+                    max_delay: 0       # pas de plafond
+
+            # File haute-priorité : SLA, escalades, changements de priorité
+            async_priority_high:
+                dsn: '%env(MESSENGER_TRANSPORT_DSN)%'
+                options:
+                    queue_name: priority_high
+                retry_strategy:
+                    max_retries: 5
+                    delay: 500
+                    multiplier: 2
+                    max_delay: 10000
+
+            # File emails : découplée pour ne pas bloquer le bus principal
+            async_email:
+                dsn: '%env(MESSENGER_TRANSPORT_DSN)%'
+                options:
+                    queue_name: email
+                retry_strategy:
+                    max_retries: 3
+                    delay: 2000
+                    multiplier: 2
+                    max_delay: 30000
+
+            # Dead-letter queue — messages ayant épuisé tous leurs retries
+            failed:
+                dsn: 'doctrine://default?queue_name=failed'
+
+            # Transport synchrone (exécution immédiate, pas de file)
+            sync: 'sync://'
+
+        routing:
+            # ── Tickets — cycle de vie principal ──────────────────────────────
+            App\Message\TicketCreatedMessage:          async
+            App\Message\TicketAssignedMessage:         async
+            App\Message\TicketResolvedMessage:         async
+            App\Message\TicketClosedMessage:           async
+            App\Message\TicketRejectedMessage:         async
+            App\Message\TicketReopenedMessage:         async
+
+            # ── Tickets — activité (commentaires, pièces jointes) ─────────────
+            App\Message\TicketCommentAddedMessage:         async
+            App\Message\TicketAttachmentUploadedMessage:   async
+
+            # ── Tickets — changements d'état et de priorité ───────────────────
+            App\Message\TicketStatusChangedMessage:    async_priority_high
+            App\Message\TicketPriorityChangedMessage:  async_priority_high
+            App\Message\TicketReassignedMessage:       async_priority_high
+
+            # ── SLA et escalades ──────────────────────────────────────────────
+            App\Message\SlaBreachMessage:              async_priority_high
+            App\Message\EscalateTicketMessage:         async_priority_high
+            App\Message\CheckSlaDeadlinesMessage:      async_priority_high
+
+            # ── Email et audit ────────────────────────────────────────────────
+            App\Message\EmailNotificationMessage:      async_email
+            App\Message\AuditLogMessage:               async
+
+# ── Environnement de développement ────────────────────────────────────────────
+# En dev, tous les messages sont traités en synchrone pour éviter de devoir
+# lancer un worker manuellement. Le bus dispatche et le handler s'exécute
+# dans la même requête HTTP.
+when@dev:
+    framework:
+        messenger:
+            routing:
+                App\Message\TicketCreatedMessage:              sync
+                App\Message\TicketAssignedMessage:             sync
+                App\Message\TicketResolvedMessage:             sync
+                App\Message\TicketClosedMessage:               sync
+                App\Message\TicketRejectedMessage:             sync
+                App\Message\TicketReopenedMessage:             sync
+                App\Message\TicketCommentAddedMessage:         sync
+                App\Message\TicketAttachmentUploadedMessage:   sync
+                App\Message\TicketStatusChangedMessage:        sync
+                App\Message\TicketPriorityChangedMessage:      sync
+                App\Message\TicketReassignedMessage:           sync
+                App\Message\SlaBreachMessage:                  sync
+                App\Message\EscalateTicketMessage:             sync
+                App\Message\CheckSlaDeadlinesMessage:          sync
+                App\Message\EmailNotificationMessage:          sync
+                App\Message\AuditLogMessage:                   sync
+
+# ── Environnement de test ──────────────────────────────────────────────────────
+# Transport in-memory : aucune persistance, les messages sont stockés en mémoire
+# dans le même processus. Permet de vérifier qu'un message a été dispatché sans
+# handler via Transport::get() ou de forcer sync pour valider les handlers.
+when@test:
+    framework:
+        messenger:
+            transports:
+                async:               'in-memory://'
+                async_priority_high: 'in-memory://'
+                async_email:         'in-memory://'
+                failed:              'in-memory://'
+            routing:
+                App\Message\TicketCreatedMessage:              sync
+                App\Message\TicketAssignedMessage:             sync
+                App\Message\TicketResolvedMessage:             sync
+                App\Message\TicketClosedMessage:               sync
+                App\Message\TicketRejectedMessage:             sync
+                App\Message\TicketReopenedMessage:             sync
+                App\Message\TicketCommentAddedMessage:         sync
+                App\Message\TicketAttachmentUploadedMessage:   sync
+                App\Message\TicketStatusChangedMessage:        sync
+                App\Message\TicketPriorityChangedMessage:      sync
+                App\Message\TicketReassignedMessage:           sync
+                App\Message\SlaBreachMessage:                  sync
+                App\Message\EscalateTicketMessage:             sync
+                App\Message\CheckSlaDeadlinesMessage:          sync
+                App\Message\EmailNotificationMessage:          sync
+                App\Message\AuditLogMessage:                   sync

@@ -1,0 +1,15 @@
+framework:
+    router:
+        strict_requirements: true
+    profiler: { only_exceptions: false }
+    http_method_override: true
+    cache:
+        app: cache.adapter.array
+        pools:
+            product_search_cache:
+                adapter: cache.adapter.array
+when@test:
+    framework:
+        test: true
+        session:
+            storage_factory_id: session.storage.factory.mock_file

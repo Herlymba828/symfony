@@ -1,0 +1,149 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Créer un Nouvel Utilisateur{% endblock %}
+
+{% block body %}
+<div class="page-header mb-4">
+    <nav class="breadcrumb mb-3">
+        <span class="breadcrumb-item"><a href="{{ path('user_index') }}">Utilisateurs</a></span>
+        <span class="breadcrumb-item active">Nouveau Utilisateur</span>
+    </nav>
+    <div class="d-flex align-items-center justify-content-between">
+        <h1 class="h2">
+            <i class="bi bi-person-plus-fill me-2"></i>
+            Créer un Nouvel Utilisateur
+        </h1>
+        <a href="{{ path('user_index') }}" class="btn btn-secondary">
+            <i class="bi bi-arrow-left me-2"></i>
+            Annuler
+        </a>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-12 col-lg-8 mx-auto">
+        <div class="card">
+            <div class="card-body">
+                {{ form_start(form, {'attr': {'class': 'form', 'novalidate': true}}) }}
+
+                <!-- Email -->
+                <div class="form-group mb-4">
+                    {{ form_label(form.email, 'Adresse Email', {'label_attr': {'class': 'form-label fw-semibold'}}) }}
+                    {{ form_widget(form.email, {'attr': {'class': 'form-control form-control-lg', 'placeholder': 'user@example.com'}}) }}
+                    {{ form_errors(form.email, {'attr': {'class': 'invalid-feedback d-block'}}) }}
+                    <small class="text-muted">
+                        <i class="bi bi-info-circle me-1"></i>
+                        L'email servira d'identifiant unique pour la connexion.
+                    </small>
+                </div>
+
+                <!-- Mot de Passe -->
+                <div class="form-group mb-4">
+                    <label class="form-label fw-semibold">Mot de Passe</label>
+                    
+                    <div class="row g-3">
+                        <div class="col-12">
+                            {{ form_widget(form.plainPassword.first, {'attr': {'class': 'form-control form-control-lg', 'placeholder': 'Entrez un mot de passe', 'autocomplete': 'new-password'}}) }}
+                            {{ form_errors(form.plainPassword.first, {'attr': {'class': 'invalid-feedback d-block'}}) }}
+                            <small class="text-muted d-block mt-2">
+                                <i class="bi bi-shield-check me-1"></i>
+                                Minimum 8 caractères. Utilisez des majuscules, minuscules et chiffres.
+                            </small>
+                        </div>
+                        <div class="col-12">
+                            {{ form_widget(form.plainPassword.second, {'attr': {'class': 'form-control form-control-lg', 'placeholder': 'Confirmez le mot de passe', 'autocomplete': 'new-password'}}) }}
+                            {{ form_errors(form.plainPassword.second, {'attr': {'class': 'invalid-feedback d-block'}}) }}
+                        </div>
+                    </div>
+                    {{ form_errors(form.plainPassword, {'attr': {'class': 'invalid-feedback d-block'}}) }}
+                </div>
+
+                <!-- Rôles -->
+                <div class="form-group mb-4">
+                    <label class="form-label fw-semibold mb-3">
+                        <i class="bi bi-shield-lock me-2"></i>
+                        Rôles et Permissions
+                    </label>
+                    
+                    <div class="card bg-light mb-3">
+                        <div class="card-body">
+                            <div class="form-check mb-3">
+                                <input type="checkbox" id="roles_0" name="user[roles][]" value="ROLE_ADMIN" class="form-check-input" onchange="updateRoleDescription()">
+                                <label class="form-check-label" for="roles_0">
+                                    <strong>👨‍💼 Administrateur (ROLE_ADMIN)</strong>
+                                    <br>
+                                    <small class="text-muted">Accès complet : gestion des utilisateurs, produits, stocks, configuration.</small>
+                                </label>
+                            </div>
+
+                            <div class="form-check mb-3">
+                                <input type="checkbox" id="roles_1" name="user[roles][]" value="ROLE_MANAGER" class="form-check-input" onchange="updateRoleDescription()">
+                                <label class="form-check-label" for="roles_1">
+                                    <strong>📊 Gestionnaire (ROLE_MANAGER)</strong>
+                                    <br>
+                                    <small class="text-muted">Gestion des produits, stocks et catégories.</small>
+                                </label>
+                            </div>
+
+                            <div class="form-check mb-3">
+                                <input type="checkbox" id="roles_2" name="user[roles][]" value="ROLE_SUPPORT" class="form-check-input" onchange="updateRoleDescription()">
+                                <label class="form-check-label" for="roles_2">
+                                    <strong>🎫 Support (ROLE_SUPPORT)</strong>
+                                    <br>
+                                    <small class="text-muted">Gestion des tickets et support client.</small>
+                                </label>
+                            </div>
+
+                            <div class="form-check">
+                                <input type="checkbox" id="roles_3" name="user[roles][]" value="ROLE_USER" class="form-check-input" onchange="updateRoleDescription()" checked disabled>
+                                <label class="form-check-label" for="roles_3">
+                                    <strong>👤 Utilisateur Standard (ROLE_USER)</strong>
+                                    <br>
+                                    <small class="text-muted">Accès en lecture seule. Inclus automatiquement.</small>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    {{ form_errors(form.roles, {'attr': {'class': 'invalid-feedback d-block'}}) }}
+                </div>
+
+                <!-- Boutons -->
+                <div class="d-flex gap-2 pt-3">
+                    <button type="submit" class="btn btn-primary btn-lg flex-grow-1">
+                        <i class="bi bi-check-circle me-2"></i>
+                        Créer l'Utilisateur
+                    </button>
+                    <a href="{{ path('user_index') }}" class="btn btn-secondary btn-lg">
+                        <i class="bi bi-x-circle me-2"></i>
+                        Annuler
+                    </a>
+                </div>
+
+                {{ form_end(form) }}
+            </div>
+        </div>
+
+        <!-- Info Complémentaire -->
+        <div class="alert alert-info mt-4">
+            <i class="bi bi-info-circle me-2"></i>
+            <strong>💡 Conseil :</strong>
+            Chaque utilisateur reçoit automatiquement le rôle <code>ROLE_USER</code>.
+            Les autres rôles étendent les permissions de manière hiérarchique.
+        </div>
+    </div>
+</div>
+
+<script>
+function updateRoleDescription() {
+    // Cette fonction peut être utilisée pour des validations côté client
+    const adminCheck = document.getElementById('roles_0');
+    const userCheck = document.getElementById('roles_3');
+    
+    // ROLE_USER est toujours sélectionné
+    if (!userCheck.checked) {
+        userCheck.checked = true;
+    }
+}
+</script>
+{% endblock %}

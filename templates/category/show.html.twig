@@ -1,0 +1,237 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ category.name }}{% endblock %}
+
+{% block body %}
+<div class="main-content-wrapper">
+
+    {# ── PAGE HEADER ─────────────────────────────────────────────────────── #}
+    <div class="page-header-card mb-6">
+        <nav class="breadcrumb mb-3" aria-label="Fil d'Ariane">
+            <a href="{{ path('dashboard') }}" class="breadcrumb-item">
+                <i class="bi bi-speedometer2" aria-hidden="true"></i> Dashboard
+            </a>
+            <span class="breadcrumb-separator" aria-hidden="true">/</span>
+            <a href="{{ path('app_category_index') }}" class="breadcrumb-item">
+                <i class="bi bi-tags" aria-hidden="true"></i> Catégories
+            </a>
+            <span class="breadcrumb-separator" aria-hidden="true">/</span>
+            <span class="breadcrumb-item active" aria-current="page">{{ category.name }}</span>
+        </nav>
+        <div class="page-header-inner">
+            <div class="page-header-title">
+                <h1 class="page-title">
+                    {% if category.color %}
+                        <span class="rounded" 
+                              style="background-color: {{ category.color }}; width: 30px; height: 30px; display: inline-block; border-radius: 5px; margin-right: 8px;"></span>
+                    {% endif %}
+                    {% if category.icon %}
+                        <i class="bi {{ category.icon }} me-2"></i>
+                    {% endif %}
+                    {{ category.name }}
+                    {% if not category.active %}
+                        <span class="badge badge-gray ms-2">Inactive</span>
+                    {% endif %}
+                </h1>
+                <p class="page-subtitle">
+                    {{ category.productsCount }} produit(s) dans cette catégorie
+                </p>
+            </div>
+            <div class="page-header-actions">
+                {% if is_granted('ROLE_MANAGER') %}
+                <a href="{{ path('app_category_edit', {'id': category.id}) }}" class="btn btn-primary">
+                    <i class="bi bi-pencil" aria-hidden="true"></i>
+                    <span>Modifier</span>
+                </a>
+                {% endif %}
+                <a href="{{ path('app_category_index') }}" class="btn btn-secondary">
+                    <i class="bi bi-arrow-left" aria-hidden="true"></i>
+                    <span>Retour</span>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    {# ── KPI CARDS ────────────────────────────────────────────────────────── #}
+    <div class="kpi-grid mb-6" role="region" aria-label="Indicateurs clés">
+        <div class="kpi-card">
+            <div class="kpi-header">
+                <div class="kpi-icon kpi-icon-primary" aria-hidden="true">
+                    <i class="bi bi-box-seam"></i>
+                </div>
+            </div>
+            <div class="kpi-value">{{ stats.total_products }}</div>
+            <div class="kpi-label">Total Produits</div>
+        </div>
+
+        <div class="kpi-card">
+            <div class="kpi-header">
+                <div class="kpi-icon kpi-icon-success" aria-hidden="true">
+                    <i class="bi bi-check-circle"></i>
+                </div>
+            </div>
+            <div class="kpi-value">{{ stats.active_products }}</div>
+            <div class="kpi-label">En Stock</div>
+        </div>
+
+        <div class="kpi-card">
+            <div class="kpi-header">
+                <div class="kpi-icon kpi-icon-info" aria-hidden="true">
+                    <i class="bi bi-currency-euro"></i>
+                </div>
+            </div>
+            <div class="kpi-value">{{ stats.total_value|number_format(2, ',', ' ') }} €</div>
+            <div class="kpi-label">Valeur Totale</div>
+        </div>
+
+        <div class="kpi-card">
+            <div class="kpi-header">
+                <div class="kpi-icon kpi-icon-warning" aria-hidden="true">
+                    <i class="bi bi-calculator"></i>
+                </div>
+            </div>
+            <div class="kpi-value">{{ stats.avg_price|number_format(2, ',', ' ') }} €</div>
+            <div class="kpi-label">Prix Moyen</div>
+        </div>
+    </div>
+
+    {# ── MAIN CONTENT ────────────────────────────────────────────────────── #}
+    <div class="row g-6">
+        {# ── PRODUITS ──────────────────────────────────────────────────────── #}
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">
+                        <i class="bi bi-box-seam me-2 text-primary" aria-hidden="true"></i>Produits dans cette catégorie
+                    </h3>
+                    <span class="products-count-badge" aria-live="polite">{{ products|length }} produit(s)</span>
+                </div>
+                <div class="card-body p-products">
+                    {% if products|length > 0 %}
+                        <div class="table-container">
+                            <table class="table">
+                                <thead>
+                                    <tr>
+                                        <th>Nom</th>
+                                        <th>Prix</th>
+                                        <th>Quantité</th>
+                                        <th>Valeur</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for product in products %}
+                                        <tr>
+                                            <td>
+                                                <strong>{{ product.name }}</strong>
+                                                {% if product.quantity == 0 %}
+                                                    <span class="badge badge-danger ms-2">Rupture</span>
+                                                {% elseif product.quantity <= 5 %}
+                                                    <span class="badge badge-danger ms-2">Stock critique</span>
+                                                {% elseif product.quantity <= 10 %}
+                                                    <span class="badge badge-warning ms-2">Stock faible</span>
+                                                {% endif %}
+                                            </td>
+                                            <td>{{ product.price|number_format(2, ',', ' ') }} €</td>
+                                            <td>
+                                                <span class="badge badge-info">{{ product.quantity }}</span>
+                                            </td>
+                                            <td>
+                                                <strong>{{ (product.price * product.quantity)|number_format(2, ',', ' ') }} €</strong>
+                                            </td>
+                                            <td>
+                                                <div class="table-actions">
+                                                    <a href="{{ path('product_show', {'id': product.id}) }}" 
+                                                       class="table-action-btn" 
+                                                       aria-label="Voir">
+                                                        <i class="bi bi-eye" aria-hidden="true"></i>
+                                                    </a>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div class="products-empty" role="status">
+                            <div class="products-empty-icon" aria-hidden="true">
+                                <i class="bi bi-inbox"></i>
+                            </div>
+                            <h3 class="products-empty-title">Aucun produit dans cette catégorie</h3>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        {# ── INFORMATIONS ──────────────────────────────────────────────────── #}
+        <div class="col-lg-4">
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">
+                        <i class="bi bi-info-circle me-2 text-primary" aria-hidden="true"></i>Informations
+                    </h3>
+                </div>
+                <div class="card-body">
+                    {% if category.description %}
+                        <div class="mb-4">
+                            <h4 class="fw-semibold mb-2">Description</h4>
+                            <p>{{ category.description }}</p>
+                        </div>
+                    {% endif %}
+
+                    <div class="mb-3">
+                        <small class="text-gray-500 text-sm">Slug:</small>
+                        <p class="fw-medium"><code>{{ category.slug }}</code></p>
+                    </div>
+
+                    {% if category.color %}
+                        <div class="mb-3">
+                            <small class="text-gray-500 text-sm">Couleur:</small>
+                            <p class="fw-medium">
+                                <span class="badge" style="background-color: {{ category.color }}; color: white;">{{ category.color }}</span>
+                            </p>
+                        </div>
+                    {% endif %}
+
+                    {% if category.icon %}
+                        <div class="mb-3">
+                            <small class="text-gray-500 text-sm">Icône:</small>
+                            <p class="fw-medium">
+                                <i class="bi {{ category.icon }} me-1"></i>{{ category.icon }}
+                            </p>
+                        </div>
+                    {% endif %}
+
+                    <div class="mb-3">
+                        <small class="text-gray-500 text-sm">Position:</small>
+                        <p class="fw-medium">{{ category.position }}</p>
+                    </div>
+
+                    <div class="mb-3">
+                        <small class="text-gray-500 text-sm">Statut:</small>
+                        <p class="fw-medium">
+                            {% if category.active %}
+                                <span class="badge badge-success">Active</span>
+                            {% else %}
+                                <span class="badge badge-gray">Inactive</span>
+                            {% endif %}
+                        </p>
+                    </div>
+
+                    <div class="mb-3">
+                        <small class="text-gray-500 text-sm">Créé le:</small>
+                        <p class="fw-medium">{{ category.createdAt|date('d/m/Y H:i') }}</p>
+                    </div>
+
+                    <div>
+                        <small class="text-gray-500 text-sm">Modifié le:</small>
+                        <p class="fw-medium">{{ category.updatedAt|date('d/m/Y H:i') }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,129 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Ticket #{{ ticket.id }}{% endblock %}
+
+{% block body %}
+<div class="main-content-wrapper">
+
+    {# ── PAGE HEADER ─────────────────────────────────────────────────────── #}
+    <div class="page-header-card mb-6">
+        <nav class="breadcrumb mb-3" aria-label="Fil d'Ariane">
+            <a href="{{ path('dashboard') }}" class="breadcrumb-item">
+                <i class="bi bi-speedometer2" aria-hidden="true"></i> Dashboard
+            </a>
+            <span class="breadcrumb-separator" aria-hidden="true">/</span>
+            <a href="{{ path('ticket_index') }}" class="breadcrumb-item">
+                <i class="bi bi-ticket-detailed" aria-hidden="true"></i> Tickets
+            </a>
+            <span class="breadcrumb-separator" aria-hidden="true">/</span>
+            <span class="breadcrumb-item active" aria-current="page">Ticket #{{ ticket.id }}</span>
+        </nav>
+        <div class="page-header-inner">
+            <div class="page-header-title">
+                <h1 class="page-title">Ticket #{{ ticket.id }}</h1>
+                <p class="page-subtitle">{{ ticket.title }}</p>
+            </div>
+            <div class="page-header-actions">
+                {% if is_granted('EDIT', ticket) %}
+                    <a href="{{ path('ticket_edit', {'id': ticket.id}) }}" class="btn btn-primary">
+                        <i class="bi bi-pencil" aria-hidden="true"></i>
+                        <span>Modifier</span>
+                    </a>
+                {% endif %}
+                {% if is_granted('DELETE', ticket) %}
+                    <form method="post" action="{{ path('ticket_delete', {'id': ticket.id}) }}" style="display: inline;">
+                        <input type="hidden" name="_token" value="{{ csrf_token('delete_ticket' ~ ticket.id) }}">
+                        <button type="submit" class="btn btn-danger" onclick="return confirm('Supprimer ce ticket ?');">
+                            <i class="bi bi-trash" aria-hidden="true"></i>
+                            <span>Supprimer</span>
+                        </button>
+                    </form>
+                {% endif %}
+                <a href="{{ path('ticket_index') }}" class="btn btn-secondary">
+                    <i class="bi bi-arrow-left" aria-hidden="true"></i>
+                    <span>Retour</span>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    {# ── MAIN CONTENT ────────────────────────────────────────────────────── #}
+    <div class="row g-6">
+        <div class="col-lg-6">
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">
+                        <i class="bi bi-info-circle me-2 text-primary" aria-hidden="true"></i>Informations
+                    </h3>
+                </div>
+                <div class="card-body">
+                    <dl class="row">
+                        <dt class="col-sm-4">Statut</dt>
+                        <dd class="col-sm-8">
+                            {% set s = ticket.status.value|lower %}
+                            {% if s == 'open' %}
+                                <span class="badge badge-info">Ouvert</span>
+                            {% elseif s == 'assigned' %}
+                                <span class="badge badge-primary">Assigné</span>
+                            {% elseif s == 'in_progress' %}
+                                <span class="badge badge-warning">En cours</span>
+                            {% elseif s == 'pending' %}
+                                <span class="badge badge-gray">En attente</span>
+                            {% elseif s == 'resolved' %}
+                                <span class="badge badge-success">Résolu</span>
+                            {% elseif s == 'closed' %}
+                                <span class="badge badge-gray">Fermé</span>
+                            {% elseif s == 'rejected' %}
+                                <span class="badge badge-danger">Rejeté</span>
+                            {% else %}
+                                <span class="badge badge-gray">{{ ticket.status.value|lower|capitalize }}</span>
+                            {% endif %}
+                        </dd>
+
+                        <dt class="col-sm-4">Priorité</dt>
+                        <dd class="col-sm-8">
+                            {% set p = ticket.priority.value|lower %}
+                            {% if p == 'critical' %}
+                                <span class="badge badge-danger">Critique</span>
+                            {% elseif p == 'high' %}
+                                <span class="badge badge-danger">Haute</span>
+                            {% elseif p == 'medium' %}
+                                <span class="badge badge-warning">Moyenne</span>
+                            {% elseif p == 'low' %}
+                                <span class="badge badge-info">Basse</span>
+                            {% else %}
+                                <span class="badge badge-gray">{{ ticket.priority.value|lower|capitalize }}</span>
+                            {% endif %}
+                        </dd>
+
+                        <dt class="col-sm-4">Reporter</dt>
+                        <dd class="col-sm-8">{{ ticket.reporter.email }}</dd>
+
+                        <dt class="col-sm-4">Assigné</dt>
+                        <dd class="col-sm-8">{{ ticket.assignee ? ticket.assignee.email : 'Aucun' }}</dd>
+
+                        <dt class="col-sm-4">Créé le</dt>
+                        <dd class="col-sm-8">{{ ticket.createdAt|date('d/m/Y H:i') }}</dd>
+
+                        <dt class="col-sm-4">Dernière mise à jour</dt>
+                        <dd class="col-sm-8">{{ ticket.updatedAt|date('d/m/Y H:i') }}</dd>
+                    </dl>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-6">
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">
+                        <i class="bi bi-file-text me-2 text-primary" aria-hidden="true"></i>Description
+                    </h3>
+                </div>
+                <div class="card-body">
+                    <p>{{ ticket.description }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

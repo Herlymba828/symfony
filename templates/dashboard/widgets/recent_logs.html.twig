@@ -1,0 +1,33 @@
+{% if recent_logs|length > 0 %}
+    <div class="d-flex flex-column gap-2">
+        {% for log in recent_logs %}
+            <div class="d-flex align-items-center gap-3 p-2 rounded hover:bg-gray-50">
+                {% set badgeColor = 'info' %}
+                {% if log.action == 'CREATE' %}{% set badgeColor = 'success' %}
+                {% elseif log.action == 'UPDATE' %}{% set badgeColor = 'warning' %}
+                {% elseif log.action == 'DELETE' %}{% set badgeColor = 'danger' %}
+                {% endif %}
+                <span class="badge badge-{{ badgeColor }} text-nowrap">{{ log.action }}</span>
+                <div class="flex-grow-1 min-w-0">
+                    <div class="text-sm fw-medium text-truncate">{{ log.userEmail }}</div>
+                    <div class="text-xs text-gray-400">
+                        {% if log.entityType %}{{ log.entityType }}{% if log.entityId %} #{{ log.entityId }}{% endif %}{% endif %}
+                    </div>
+                </div>
+                <small class="text-gray-400 text-nowrap">{{ log.createdAt|date('d/m H:i') }}</small>
+            </div>
+        {% endfor %}
+    </div>
+    {% if is_granted('ROLE_MANAGER') %}
+        <div class="mt-3 text-center">
+            <a href="{{ path('audit_log_index') }}" class="btn btn-sm btn-ghost">
+                Voir tous les logs <i class="bi bi-arrow-right ms-1"></i>
+            </a>
+        </div>
+    {% endif %}
+{% else %}
+    <div class="text-center py-4">
+        <i class="bi bi-inbox text-gray-400 fs-1 mb-2 d-block"></i>
+        <p class="text-gray-500 mb-0">Aucun log récent</p>
+    </div>
+{% endif %}

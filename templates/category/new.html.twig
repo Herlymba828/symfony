@@ -1,0 +1,152 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Nouvelle catégorie{% endblock %}
+
+{% block body %}
+<div class="main-content-wrapper">
+
+    {# ── PAGE HEADER ─────────────────────────────────────────────────────── #}
+    <div class="page-header-card mb-6">
+        <nav class="breadcrumb mb-3" aria-label="Fil d'Ariane">
+            <a href="{{ path('dashboard') }}" class="breadcrumb-item">
+                <i class="bi bi-speedometer2" aria-hidden="true"></i> Dashboard
+            </a>
+            <span class="breadcrumb-separator" aria-hidden="true">/</span>
+            <a href="{{ path('app_category_index') }}" class="breadcrumb-item">
+                <i class="bi bi-tags" aria-hidden="true"></i> Catégories
+            </a>
+            <span class="breadcrumb-separator" aria-hidden="true">/</span>
+            <span class="breadcrumb-item active" aria-current="page">Nouvelle catégorie</span>
+        </nav>
+        <div class="page-header-inner">
+            <div class="page-header-title">
+                <h1 class="page-title">Nouvelle catégorie</h1>
+                <p class="page-subtitle">Créez une nouvelle catégorie pour organiser vos produits</p>
+            </div>
+            <div class="page-header-actions">
+                <a href="{{ path('app_category_index') }}" class="btn btn-secondary">
+                    <i class="bi bi-arrow-left" aria-hidden="true"></i>
+                    <span>Retour</span>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    {# ── MAIN CONTENT ────────────────────────────────────────────────────── #}
+    <div class="row g-6">
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">
+                        <i class="bi bi-info-circle me-2 text-primary" aria-hidden="true"></i>Informations de la catégorie
+                    </h3>
+                </div>
+                <div class="card-body">
+                    {{ form_start(form, {'attr': {'novalidate': 'novalidate'}}) }}
+
+                    <div class="row g-4">
+                        <div class="col-lg-6">
+                            <div class="form-group">
+                                {{ form_label(form.name, 'Nom', {'label_attr': {'class': 'form-label required'}}) }}
+                                {{ form_widget(form.name, {'attr': {'class': 'form-control', 'placeholder': 'Ex: Électronique'}}) }}
+                                {{ form_errors(form.name) }}
+                            </div>
+                        </div>
+                        <div class="col-lg-6">
+                            <div class="form-group">
+                                {{ form_label(form.slug, 'Slug', {'label_attr': {'class': 'form-label'}}) }}
+                                {{ form_widget(form.slug, {'attr': {'class': 'form-control', 'placeholder': 'ex: electronique'}}) }}
+                                {{ form_errors(form.slug) }}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group mt-4">
+                        {{ form_label(form.description, 'Description', {'label_attr': {'class': 'form-label'}}) }}
+                        {{ form_widget(form.description, {'attr': {'class': 'form-control form-textarea', 'placeholder': 'Décrivez cette catégorie...'}}) }}
+                        {{ form_errors(form.description) }}
+                    </div>
+
+                    <div class="row g-4 mt-4">
+                        <div class="col-lg-4">
+                            <div class="form-group">
+                                {{ form_label(form.color, 'Couleur', {'label_attr': {'class': 'form-label'}}) }}
+                                {{ form_widget(form.color, {'attr': {'class': 'form-control'}}) }}
+                                {{ form_errors(form.color) }}
+                            </div>
+                        </div>
+                        <div class="col-lg-4">
+                            <div class="form-group">
+                                {{ form_label(form.icon, 'Icône', {'label_attr': {'class': 'form-label'}}) }}
+                                {{ form_widget(form.icon, {'attr': {'class': 'form-control', 'placeholder': 'bi-laptop'}}) }}
+                                {{ form_errors(form.icon) }}
+                            </div>
+                        </div>
+                        <div class="col-lg-4">
+                            <div class="form-group">
+                                {{ form_label(form.position, 'Position', {'label_attr': {'class': 'form-label'}}) }}
+                                {{ form_widget(form.position, {'attr': {'class': 'form-control', 'placeholder': '0'}}) }}
+                                {{ form_errors(form.position) }}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group mt-4">
+                        <div class="form-check">
+                            {{ form_widget(form.active, {'attr': {'class': 'form-check-input'}}) }}
+                            {{ form_label(form.active, 'Catégorie active', {'label_attr': {'class': 'form-check-label'}}) }}
+                        </div>
+                    </div>
+
+                    <div class="d-flex gap-3 pt-4 border-top mt-4">
+                        <a href="{{ path('app_category_index') }}" class="btn btn-ghost">
+                            <i class="bi bi-x-circle me-2" aria-hidden="true"></i>Annuler
+                        </a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check-circle me-2" aria-hidden="true"></i>Enregistrer
+                        </button>
+                    </div>
+
+                    {{ form_end(form) }}
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">
+                        <i class="bi bi-lightbulb me-2 text-warning" aria-hidden="true"></i>Aide
+                    </h3>
+                </div>
+                <div class="card-body">
+                    <div class="mb-4">
+                        <h4 class="fw-semibold mb-2">Nom</h4>
+                        <p class="text-sm text-gray-500">Le nom affiché de la catégorie.</p>
+                    </div>
+
+                    <div class="mb-4">
+                        <h4 class="fw-semibold mb-2">Slug</h4>
+                        <p class="text-sm text-gray-500">Identifiant unique utilisé dans les URLs. Sera généré automatiquement si laissé vide.</p>
+                    </div>
+
+                    <div class="mb-4">
+                        <h4 class="fw-semibold mb-2">Couleur</h4>
+                        <p class="text-sm text-gray-500">Couleur pour identifier visuellement la catégorie.</p>
+                    </div>
+
+                    <div class="mb-4">
+                        <h4 class="fw-semibold mb-2">Icône</h4>
+                        <p class="text-sm text-gray-500">Classe Bootstrap Icons (ex: bi-laptop, bi-tshirt).</p>
+                    </div>
+
+                    <div>
+                        <h4 class="fw-semibold mb-2">Position</h4>
+                        <p class="text-sm text-gray-500">Ordre d'affichage (0 = premier).</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

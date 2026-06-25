@@ -1,0 +1,206 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Gestion de Stock{% endblock %}
+
+{% block body %}
+<div class="main-content-wrapper">
+
+    {# ── PAGE HEADER ─────────────────────────────────────────────────────── #}
+    <div class="page-header-card mb-6">
+        <nav class="breadcrumb mb-3" aria-label="Fil d'Ariane">
+            <a href="{{ path('dashboard') }}" class="breadcrumb-item">
+                <i class="bi bi-speedometer2" aria-hidden="true"></i> Dashboard
+            </a>
+            <span class="breadcrumb-separator" aria-hidden="true">/</span>
+            <span class="breadcrumb-item active" aria-current="page">Mouvements de Stock</span>
+        </nav>
+        <div class="page-header-inner">
+            <div class="page-header-title">
+                <h1 class="page-title">Mouvements de Stock</h1>
+                <p class="page-subtitle">Historique complet des entrées, sorties et ajustements</p>
+            </div>
+            <div class="page-header-actions">
+                <a href="{{ path('stock_report') }}" class="btn btn-secondary">
+                    <i class="bi bi-file-earmark-bar-graph" aria-hidden="true"></i>
+                    <span>Rapport</span>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    {# ── KPI CARDS ────────────────────────────────────────────────────────── #}
+    <div class="kpi-grid mb-6" role="region" aria-label="Indicateurs clés">
+        <div class="kpi-card">
+            <div class="kpi-header">
+                <div class="kpi-icon kpi-icon-success" aria-hidden="true"><i class="bi bi-arrow-down-circle"></i></div>
+            </div>
+            <div class="kpi-value" aria-label="{{ statistics.total_in ?? 0 }} entrées">{{ statistics.total_in ?? 0 }}</div>
+            <div class="kpi-label">Entrées</div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-header">
+                <div class="kpi-icon kpi-icon-danger" aria-hidden="true"><i class="bi bi-arrow-up-circle"></i></div>
+            </div>
+            <div class="kpi-value" aria-label="{{ statistics.total_out ?? 0 }} sorties">{{ statistics.total_out ?? 0 }}</div>
+            <div class="kpi-label">Sorties</div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-header">
+                <div class="kpi-icon kpi-icon-warning" aria-hidden="true"><i class="bi bi-sliders"></i></div>
+            </div>
+            <div class="kpi-value" aria-label="{{ statistics.total_adjustments ?? 0 }} ajustements">{{ statistics.total_adjustments ?? 0 }}</div>
+            <div class="kpi-label">Ajustements</div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-header">
+                <div class="kpi-icon kpi-icon-info" aria-hidden="true"><i class="bi bi-arrow-counterclockwise"></i></div>
+            </div>
+            <div class="kpi-value" aria-label="{{ statistics.total_returns ?? 0 }} retours">{{ statistics.total_returns ?? 0 }}</div>
+            <div class="kpi-label">Retours</div>
+        </div>
+    </div>
+
+    {# ── FILTERS ─────────────────────────────────────────────────────────── #}
+    <div class="card mb-6">
+        <div class="card-header">
+            <h2 class="card-title">
+                <i class="bi bi-funnel me-2 text-primary" aria-hidden="true"></i>Filtres et recherche
+            </h2>
+        </div>
+        <div class="card-body">
+            <form method="get" action="{{ path('stock_index') }}" id="filterForm" role="search" aria-label="Filtrer les mouvements">
+                <div class="products-filter-bar">
+                    <div class="filter-selects">
+                        <label for="type" class="sr-only">Type de mouvement</label>
+                        <select class="form-select" id="type" name="type" aria-label="Filtrer par type de mouvement" onchange="this.form.submit()">
+                            <option value="">Tous les types</option>
+                            <option value="IN"         {% if selected_type == 'IN'         %}selected{% endif %}>Entrées</option>
+                            <option value="OUT"        {% if selected_type == 'OUT'        %}selected{% endif %}>Sorties</option>
+                            <option value="ADJUSTMENT" {% if selected_type == 'ADJUSTMENT' %}selected{% endif %}>Ajustements</option>
+                            <option value="RETURN"     {% if selected_type == 'RETURN'     %}selected{% endif %}>Retours</option>
+                        </select>
+
+                        <label for="limit" class="sr-only">Nombre de résultats</label>
+                        <select class="form-select" id="limit" name="limit" aria-label="Nombre de résultats" onchange="this.form.submit()">
+                            <option value="20"  {% if limit == 20  %}selected{% endif %}>Derniers 20</option>
+                            <option value="50"  {% if limit == 50  or limit <= 0 %}selected{% endif %}>Derniers 50</option>
+                            <option value="100" {% if limit == 100 %}selected{% endif %}>Derniers 100</option>
+                            <option value="200" {% if limit == 200 %}selected{% endif %}>Derniers 200</option>
+                        </select>
+                    </div>
+                    <div class="filter-actions">
+                        <a href="{{ path('stock_index') }}" class="btn btn-ghost" aria-label="Réinitialiser les filtres">
+                            <i class="bi bi-arrow-clockwise" aria-hidden="true"></i><span>Réinitialiser</span>
+                        </a>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    {# ── MOVEMENTS TABLE ─────────────────────────────────────────────────── #}
+    <div class="card">
+        <div class="card-header">
+            <h2 class="card-title">
+                <i class="bi bi-list-ul me-2 text-primary" aria-hidden="true"></i>Derniers mouvements
+            </h2>
+            <span class="products-count-badge" aria-live="polite">{{ movements|length }} mouvements</span>
+        </div>
+        <div class="card-body p-products">
+            {% if movements is empty %}
+                <div class="products-empty" role="status">
+                    <div class="products-empty-icon" aria-hidden="true">
+                        <i class="bi bi-inbox"></i>
+                    </div>
+                    <h3 class="products-empty-title">Aucun mouvement enregistré</h3>
+                    <p class="products-empty-text">
+                        Commencez par ajouter ou retirer du stock d'un produit.
+                    </p>
+                </div>
+            {% else %}
+                <div class="table-container">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Type</th>
+                                <th>Produit</th>
+                                <th>Quantité</th>
+                                <th>Stock</th>
+                                <th>Raison</th>
+                                <th>Utilisateur</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for movement in movements %}
+                            <tr>
+                                <td>
+                                    <div class="text-sm">{{ movement.createdAt|date('d/m/Y') }}</div>
+                                    <div class="text-gray-500 text-sm">{{ movement.createdAt|date('H:i:s') }}</div>
+                                </td>
+                                <td>
+                                    <span class="badge badge-{{ movement.typeBadgeClass }}">
+                                        <i class="{{ movement.typeIcon }} me-1" aria-hidden="true"></i>
+                                        {{ movement.typeLabel }}
+                                    </span>
+                                </td>
+                                <td>
+                                    {% if movement.product %}
+                                        <a href="{{ path('product_show', {id: movement.product.id}) }}"
+                                           class="fw-medium text-gray-900 hover:text-primary">
+                                            {{ movement.product.name }}
+                                        </a>
+                                    {% else %}
+                                        <span class="text-gray-500"><i class="bi bi-trash" aria-hidden="true"></i> Produit supprimé</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if movement.type == 'IN' or movement.type == 'RETURN' %}
+                                        <span class="fw-medium text-success">+{{ movement.quantity }}</span>
+                                    {% elseif movement.type == 'OUT' %}
+                                        <span class="fw-medium text-danger">-{{ movement.quantity }}</span>
+                                    {% else %}
+                                        <span class="fw-medium text-warning">{{ movement.quantity }}</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <div class="text-sm">
+                                        <span class="text-gray-500">{{ movement.previousQuantity }}</span>
+                                        <i class="bi bi-arrow-right mx-2 text-gray-400" aria-hidden="true"></i>
+                                        <span class="fw-medium">{{ movement.newQuantity }}</span>
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="text-sm">{{ movement.reason|default('Non spécifié')|slice(0, 40) }}{% if movement.reason|default('Non spécifié')|length > 40 %}...{% endif %}</span>
+                                </td>
+                                <td>
+                                    {% if movement.user %}
+                                        <span class="text-sm">{{ movement.user.email }}</span>
+                                    {% else %}
+                                        <span class="text-gray-500"><i class="bi bi-person-x" aria-hidden="true"></i> Utilisateur supprimé</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if movement.product %}
+                                        <a href="{{ path('stock_product_history', {id: movement.product.id}) }}"
+                                           class="table-action-btn"
+                                           title="Voir l'historique du produit"
+                                           aria-label="Voir l'historique du produit">
+                                            <i class="bi bi-clock-history" aria-hidden="true"></i>
+                                        </a>
+                                    {% else %}
+                                        <span class="text-gray-400"><i class="bi bi-dash-circle" aria-hidden="true"></i></span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+</div>
+{% endblock %}

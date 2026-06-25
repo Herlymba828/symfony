@@ -1,0 +1,86 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Historique - {{ entity_type }} #{{ entity_id }}{% endblock %}
+
+{% block body %}
+<div class="main-content-wrapper">
+    <!-- Page Header -->
+    <div class="page-header mb-6">
+        <div class="d-flex justify-content-between align-items-center">
+            <div>
+                <h1 class="h2 fw-bold text-gray-900 mb-1">
+                    <i class="bi bi-clock-history me-2"></i>
+                    Historique : {{ entity_type }} #{{ entity_id }}
+                </h1>
+                <p class="text-gray-500 mb-0">{{ logs|length }} action(s) enregistrée(s)</p>
+            </div>
+            <div class="d-flex gap-2">
+                {% if entity_type == 'Product' %}
+                    <a href="{{ path('product_show', {'id': entity_id}) }}" class="btn btn-secondary">
+                        <i class="bi bi-box-seam me-2"></i>Voir le produit
+                    </a>
+                {% endif %}
+                <a href="{{ path('audit_log_index') }}" class="btn btn-ghost">
+                    <i class="bi bi-arrow-left me-2"></i>Retour
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Timeline -->
+    <div class="card">
+        <div class="card-body p-0">
+            <div class="table-container">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Action</th>
+                            <th>Utilisateur</th>
+                            <th>IP</th>
+                            <th>Détails</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for log in logs %}
+                            <tr>
+                                <td>
+                                    <div class="text-sm">{{ log.createdAt|date('d/m/Y H:i:s') }}</div>
+                                </td>
+                                <td>
+                                    {% set badgeColor = 'info' %}
+                                    {% if log.action == 'CREATE' %}{% set badgeColor = 'success' %}
+                                    {% elseif log.action == 'UPDATE' %}{% set badgeColor = 'warning' %}
+                                    {% elseif log.action == 'DELETE' %}{% set badgeColor = 'danger' %}
+                                    {% endif %}
+                                    <span class="badge badge-{{ badgeColor }}">{{ log.action }}</span>
+                                </td>
+                                <td>
+                                    <span class="fw-medium">{{ log.userEmail }}</span>
+                                    <div class="text-xs text-gray-400">ID {{ log.userId }}</div>
+                                </td>
+                                <td>
+                                    <code class="text-sm">{{ log.ipAddress }}</code>
+                                </td>
+                                <td>
+                                    <a href="{{ path('audit_log_show', {'id': log.id}) }}"
+                                       class="btn btn-sm btn-ghost">
+                                        <i class="bi bi-eye me-1"></i>Voir
+                                    </a>
+                                </td>
+                            </tr>
+                        {% else %}
+                            <tr>
+                                <td colspan="5" class="text-center py-8">
+                                    <i class="bi bi-inbox text-gray-400 fs-1 mb-3 d-block"></i>
+                                    <p class="text-gray-500 mb-0">Aucun historique pour cette entité</p>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

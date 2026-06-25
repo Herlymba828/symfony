@@ -1,0 +1,216 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Audit Logs{% endblock %}
+
+{% block body %}
+<div class="main-content-wrapper" style="min-width: 0;">
+    <!-- Page Header -->
+    <div class="page-header mb-6">
+        <div class="d-flex justify-content-between align-items-center">
+            <div>
+                <h1 class="h2 fw-bold text-gray-900 mb-1">Audit Logs</h1>
+                <p class="text-gray-500 mb-0">Historique des actions et événements</p>
+            </div>
+            <a href="{{ path('dashboard') }}" class="btn btn-secondary">
+                <i class="bi bi-arrow-left me-2"></i>
+                Retour au Dashboard
+            </a>
+        </div>
+    </div>
+
+    <!-- Filters Card -->
+    <div class="card mb-6">
+        <div class="card-header">
+            <h3 class="card-title">
+                <i class="bi bi-funnel me-2 text-primary"></i>
+                Filtres
+            </h3>
+        </div>
+        <div class="card-body">
+            <form method="get" class="row g-4">
+                <div class="col-lg-4">
+                    <label class="form-label">Action</label>
+                    <select name="action" class="form-select">
+                        <option value="">Toutes les actions</option>
+                        {% for actionCount in action_counts %}
+                            <option value="{{ actionCount.action }}" 
+                                    {% if current_action == actionCount.action %}selected{% endif %}>
+                                {{ actionCount.action }} ({{ actionCount.count }})
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-lg-4">
+                    <label class="form-label">ID Utilisateur</label>
+                    <input type="text" name="user_id" class="form-control" 
+                           value="{{ current_user_id }}" placeholder="ID utilisateur">
+                </div>
+                <div class="col-lg-4 d-flex align-items-end gap-3">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-search me-2"></i>
+                        Filtrer
+                    </button>
+                    <a href="{{ path('audit_log_index') }}" class="btn btn-ghost">
+                        <i class="bi bi-x-circle me-2"></i>
+                        Réinitialiser
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Action Statistics -->
+    <div class="kpi-grid mb-6">
+        {% for actionCount in action_counts %}
+            <div class="kpi-card">
+                <div class="kpi-header">
+                    {% set badgeColor = 'info' %}
+                    {% if actionCount.action == 'CREATE' %}
+                        {% set badgeColor = 'success' %}
+                    {% elseif actionCount.action == 'UPDATE' %}
+                        {% set badgeColor = 'warning' %}
+                    {% elseif actionCount.action == 'DELETE' %}
+                        {% set badgeColor = 'danger' %}
+                    {% endif %}
+                    <div class="kpi-icon kpi-icon-{{ badgeColor }}">
+                        {% set icon = 'info-circle' %}
+                        {% if actionCount.action == 'CREATE' %}
+                            {% set icon = 'plus-circle' %}
+                        {% elseif actionCount.action == 'UPDATE' %}
+                            {% set icon = 'pencil' %}
+                        {% elseif actionCount.action == 'DELETE' %}
+                            {% set icon = 'trash' %}
+                        {% endif %}
+                        <i class="bi bi-{{ icon }}"></i>
+                    </div>
+                </div>
+                <div class="kpi-value">{{ actionCount.count }}</div>
+                <div class="kpi-label">{{ actionCount.action }}</div>
+            </div>
+        {% endfor %}
+    </div>
+
+    <!-- Logs Table -->
+    <div class="card">
+        <div class="card-body p-0">
+            <div class="table-container">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Action</th>
+                            <th>Utilisateur</th>
+                            <th>Entité</th>
+                            <th>IP</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for log in logs %}
+                            <tr>
+                                <td>
+                                    <div class="text-sm">{{ log.createdAt|date('d/m/Y H:i:s') }}</div>
+                                </td>
+                                <td>
+                                    {% set badgeColor = 'info' %}
+                                    {% if log.action == 'CREATE' %}
+                                        {% set badgeColor = 'success' %}
+                                    {% elseif log.action == 'UPDATE' %}
+                                        {% set badgeColor = 'warning' %}
+                                    {% elseif log.action == 'DELETE' %}
+                                        {% set badgeColor = 'danger' %}
+                                    {% endif %}
+                                    <span class="badge badge-{{ badgeColor }}">
+                                        {{ log.action }}
+                                    </span>
+                                </td>
+                                <td>
+                                    <span class="fw-medium">{{ log.userEmail }}</span>
+                                </td>
+                                <td>
+                                    {% if log.entityType %}
+                                        <div>
+                                            <span class="fw-medium">{{ log.entityType }}</span>
+                                            {% if log.entityId %}
+                                                <span class="text-gray-500">#{{ log.entityId }}</span>
+                                            {% endif %}
+                                        </div>
+                                    {% else %}
+                                        <span class="text-gray-400">-</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <code class="text-sm">{{ log.ipAddress }}</code>
+                                </td>
+                                <td>
+                                    <a href="{{ path('audit_log_show', {'id': log.id}) }}" 
+                                       class="btn btn-sm btn-ghost">
+                                        <i class="bi bi-eye me-1"></i>
+                                        Voir détails
+                                    </a>
+                                </td>
+                            </tr>
+                        {% else %}
+                            <tr>
+                                <td colspan="6" class="text-center py-8">
+                                    <i class="bi bi-inbox text-gray-400 fs-1 mb-3 d-block"></i>
+                                    <p class="text-gray-500 mb-0">Aucun log trouvé</p>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        <!-- Pagination -->
+        {% if page > 1 %}
+            <div class="table-pagination">
+                <div class="pagination-controls">
+                    <a href="?page={{ page - 1 }}{% if current_action %}&action={{ current_action }}{% endif %}{% if current_user_id %}&user_id={{ current_user_id }}{% endif %}" 
+                       class="pagination-btn">
+                        <i class="bi bi-chevron-left"></i>
+                        Page précédente
+                    </a>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block javascripts %}
+<script>
+function getActionBadgeColor(action) {
+    const colors = {
+        'create': 'success',
+        'update': 'warning',
+        'delete': 'danger',
+        'read': 'info',
+        'login': 'primary',
+        'logout': 'secondary',
+        'export': 'gray',
+        'import': 'gray',
+        'stock_update': 'warning',
+        'stock_alert': 'danger'
+    };
+    return colors[action] || 'gray';
+}
+
+function getActionIcon(action) {
+    const icons = {
+        'create': 'plus-circle',
+        'update': 'pencil',
+        'delete': 'trash',
+        'read': 'eye',
+        'login': 'box-arrow-in-right',
+        'logout': 'box-arrow-right',
+        'export': 'download',
+        'import': 'upload',
+        'stock_update': 'arrow-repeat',
+        'stock_alert': 'exclamation-triangle'
+    };
+    return icons[action] || 'circle';
+}
+</script>
+{% endblock %}

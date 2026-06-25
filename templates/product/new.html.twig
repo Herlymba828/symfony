@@ -1,0 +1,121 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Nouveau produit{% endblock %}
+
+{% block body %}
+<div class="main-content-wrapper">
+    {# ── PAGE HEADER ─────────────────────────────────────────────────────── #}
+    <div class="page-header-card mb-6">
+        <nav class="breadcrumb mb-3" aria-label="Fil d'Ariane">
+            <a href="{{ path('dashboard') }}" class="breadcrumb-item">
+                <i class="bi bi-speedometer2" aria-hidden="true"></i> Dashboard
+            </a>
+            <span class="breadcrumb-separator" aria-hidden="true">/</span>
+            <a href="{{ path('product_index') }}" class="breadcrumb-item">
+                <i class="bi bi-box-seam" aria-hidden="true"></i> Produits
+            </a>
+            <span class="breadcrumb-separator" aria-hidden="true">/</span>
+            <span class="breadcrumb-item active" aria-current="page">Nouveau produit</span>
+        </nav>
+        <div class="page-header-inner">
+            <div class="page-header-title">
+                <h1 class="page-title">Nouveau produit</h1>
+                <p class="page-subtitle">Ajoutez un nouveau produit à votre inventaire</p>
+            </div>
+            <div class="page-header-actions">
+                <a href="{{ path('product_index') }}" class="btn btn-secondary">
+                    <i class="bi bi-arrow-left" aria-hidden="true"></i>
+                    <span>Retour</span>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    {# ── MAIN CONTENT ─────────────────────────────────────────────────────── #}
+    <div class="row g-6">
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">
+                        <i class="bi bi-info-circle me-2 text-primary" aria-hidden="true"></i>
+                        Informations du produit
+                    </h3>
+                </div>
+                <div class="card-body">
+                    {{ form_start(form, {'attr': {'novalidate': 'novalidate', 'enctype': 'multipart/form-data'}}) }}
+                    
+                    <div class="row g-4">
+                        <div class="col-lg-6">
+                            <div class="form-group">
+                                {{ form_label(form.name, 'Nom du produit', {'label_attr': {'class': 'form-label required'}}) }}
+                                {{ form_widget(form.name, {'attr': {'class': 'form-control', 'placeholder': 'Ex: iPhone 15 Pro'}}) }}
+                                {{ form_errors(form.name) }}
+                            </div>
+                        </div>
+                        
+                        <div class="col-lg-3">
+                            <div class="form-group">
+                                {{ form_label(form.price, 'Prix (€)', {'label_attr': {'class': 'form-label required'}}) }}
+                                {{ form_widget(form.price, {'attr': {'class': 'form-control', 'placeholder': '0.00', 'step': '0.01'}}) }}
+                                {{ form_errors(form.price) }}
+                            </div>
+                        </div>
+                        
+                        <div class="col-lg-3">
+                            <div class="form-group">
+                                {{ form_label(form.quantity, 'Quantité en stock', {'label_attr': {'class': 'form-label required'}}) }}
+                                {{ form_widget(form.quantity, {'attr': {'class': 'form-control', 'placeholder': '0', 'min': '0'}}) }}
+                                {{ form_errors(form.quantity) }}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group mt-4">
+                        {{ form_label(form.description, 'Description', {'label_attr': {'class': 'form-label'}}) }}
+                        {{ form_widget(form.description, {'attr': {'class': 'form-control form-textarea', 'placeholder': 'Décrivez les caractéristiques du produit...'}}) }}
+                        {{ form_errors(form.description) }}
+                    </div>
+
+                    <div class="form-group mt-4">
+                        {{ form_label(form.imageFile, 'Image du produit', {'label_attr': {'class': 'form-label'}}) }}
+                        {{ form_widget(form.imageFile, {'attr': {'class': 'form-control'}}) }}
+                        <small class="text-gray-500 text-sm">Formats acceptés: JPEG, PNG, WebP, GIF (max 5MB)</small>
+                        {{ form_errors(form.imageFile) }}
+                    </div>
+
+                    <div class="d-flex justify-content-between align-items-center pt-4 border-top mt-6">
+                        <a href="{{ path('product_index') }}" class="btn btn-ghost">
+                            <i class="bi bi-x-circle me-2" aria-hidden="true"></i>
+                            Annuler
+                        </a>
+                        
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check-circle me-2" aria-hidden="true"></i>
+                            Créer le produit
+                        </button>
+                    </div>
+
+                    {{ form_end(form) }}
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card">
+                <div class="card-body">
+                    <h4 class="fw-semibold mb-3">
+                        <i class="bi bi-lightbulb text-warning me-2" aria-hidden="true"></i>
+                        Conseils
+                    </h4>
+                    <ul class="mb-0 text-sm text-gray-500">
+                        <li class="mb-2">Choisissez un nom descriptif et unique pour votre produit</li>
+                        <li class="mb-2">La description aide vos clients à mieux comprendre le produit</li>
+                        <li class="mb-2">Assurez-vous que le prix et la quantité sont corrects</li>
+                        <li>Ajoutez une image pour rendre votre produit plus attrayant</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

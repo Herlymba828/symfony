@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .header {
+            background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 8px 8px 0 0;
+            text-align: center;
+        }
+        .content {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 0 0 8px 8px;
+        }
+        .alert-box {
+            background: white;
+            margin: 15px 0;
+            padding: 20px;
+            border-radius: 6px;
+            border-left: 4px solid #dc3545;
+            text-align: center;
+        }
+        .quantity-display {
+            font-size: 48px;
+            font-weight: bold;
+            color: #dc3545;
+            margin: 20px 0;
+        }
+        .product-name {
+            font-size: 24px;
+            font-weight: bold;
+            color: #495057;
+            margin-bottom: 10px;
+        }
+        .footer {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 12px;
+            color: #6c757d;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1 style="margin: 0;">🚨 Alerte Stock Critique</h1>
+        <p style="margin: 5px 0 0 0;">Action immédiate requise</p>
+    </div>
+    
+    <div class="content">
+        <p>Bonjour,</p>
+        <p><strong>Un produit vient d'atteindre un niveau critique de stock !</strong></p>
+
+        <div class="alert-box">
+            <div class="product-name">{{ productName }}</div>
+            <div class="quantity-display">{{ quantity }}</div>
+            <p style="margin: 0; color: #6c757d;">unité(s) restante(s)</p>
+        </div>
+
+        <p style="color: #dc3545; font-weight: bold;">
+            ⚠️ Seuil critique : ≤ {{ criticalThreshold }} unités
+        </p>
+
+        <p><strong>Action recommandée :</strong></p>
+        <ul>
+            <li>Réapprovisionnement urgent nécessaire</li>
+            <li>Vérifier les commandes en cours</li>
+            <li>Informer l'équipe commerciale</li>
+        </ul>
+        
+        <p>
+            <a href="{{ url('product_index') }}" 
+               style="display: inline-block; background: #dc3545; color: white; padding: 12px 24px; text-decoration: none; border-radius: 5px; font-weight: bold;">
+                Voir les produits
+            </a>
+        </p>
+    </div>
+
+    <div class="footer">
+        <p>Ce message a été généré automatiquement par le système de gestion.</p>
+        <p>Ne pas répondre à ce message.</p>
+    </div>
+</body>
+</html>

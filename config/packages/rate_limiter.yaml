@@ -1,0 +1,15 @@
+framework:
+    rate_limiter:
+        # Limiteur pour les requêtes API
+        api_limiter:
+            cache_pool: cache.app
+            policy: token_bucket
+            limit: 100
+            rate: { interval: '1 minute' }
+        
+        # Limiteur pour les tentatives de connexion
+        login_limiter:
+            cache_pool: cache.app
+            policy: sliding_window
+            limit: 5
+            rate: { interval: '15 minutes' }

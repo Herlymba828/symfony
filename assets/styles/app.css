@@ -1,0 +1,23 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    @apply bg-gray-950 text-gray-100 font-sans antialiased;
+  }
+}
+
+@layer utilities {
+  .glass {
+    @apply bg-gray-800/50 backdrop-blur-xl border border-gray-700/50;
+  }
+  
+  .glass-hover {
+    @apply hover:bg-gray-800/70 hover:border-emerald-500/30 transition-all duration-300;
+  }
+  
+  .neon-border {
+    @apply shadow-[0_0_15px_rgba(16,185,129,0.3)];
+  }
+}

@@ -1,0 +1,228 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Rapport de Stock{% endblock %}
+
+{% block body %}
+<div class="main-content-wrapper">
+
+    {# ── PAGE HEADER ─────────────────────────────────────────────────────── #}
+    <div class="page-header-card mb-6">
+        <nav class="breadcrumb mb-3" aria-label="Fil d'Ariane">
+            <a href="{{ path('dashboard') }}" class="breadcrumb-item">
+                <i class="bi bi-speedometer2" aria-hidden="true"></i> Dashboard
+            </a>
+            <span class="breadcrumb-separator" aria-hidden="true">/</span>
+            <a href="{{ path('stock_index') }}" class="breadcrumb-item">
+                <i class="bi bi-list-ul" aria-hidden="true"></i> Mouvements de Stock
+            </a>
+            <span class="breadcrumb-separator" aria-hidden="true">/</span>
+            <span class="breadcrumb-item active" aria-current="page">Rapport</span>
+        </nav>
+        <div class="page-header-inner">
+            <div class="page-header-title">
+                <h1 class="page-title">Rapport de Stock</h1>
+                <p class="page-subtitle">Analyse des mouvements de stock sur une période donnée</p>
+            </div>
+            <div class="page-header-actions">
+                <a href="{{ path('stock_index') }}" class="btn btn-secondary">
+                    <i class="bi bi-arrow-left" aria-hidden="true"></i>
+                    <span>Retour</span>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    {# ── DATE FILTERS ────────────────────────────────────────────────────── #}
+    <div class="card mb-6">
+        <div class="card-header">
+            <h2 class="card-title">
+                <i class="bi bi-calendar-range me-2 text-primary" aria-hidden="true"></i>Période d'analyse
+            </h2>
+        </div>
+        <div class="card-body">
+            <form method="get" action="{{ path('stock_report') }}" class="row g-4 align-items-end">
+                <div class="col-md-4">
+                    <label for="from" class="form-label fw-medium">Date de début</label>
+                    <input type="date"
+                           class="form-control form-select-lg"
+                           id="from"
+                           name="from"
+                           value="{{ from|date('Y-m-d') }}"
+                           required>
+                </div>
+                <div class="col-md-4">
+                    <label for="to" class="form-label fw-medium">Date de fin</label>
+                    <input type="date"
+                           class="form-control form-select-lg"
+                           id="to"
+                           name="to"
+                           value="{{ to|date('Y-m-d') }}"
+                           required>
+                </div>
+                <div class="col-md-4">
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="bi bi-search me-2" aria-hidden="true"></i>
+                        Générer le rapport
+                    </button>
+                </div>
+            </form>
+            <div class="mt-3">
+                <small class="text-gray-500">Période actuelle : du {{ from|date('d/m/Y') }} au {{ to|date('d/m/Y') }}</small>
+            </div>
+        </div>
+    </div>
+
+    {# ── GLOBAL STATISTICS ───────────────────────────────────────────────── #}
+    <div class="kpi-grid mb-6" role="region" aria-label="Statistiques globales">
+        <div class="kpi-card">
+            <div class="kpi-header">
+                <div class="kpi-icon kpi-icon-success" aria-hidden="true"><i class="bi bi-arrow-down-circle"></i></div>
+            </div>
+            <div class="kpi-value" aria-label="{{ statistics.total_in ?? 0 }} entrées">{{ statistics.total_in ?? 0 }}</div>
+            <div class="kpi-label">Entrées totales</div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-header">
+                <div class="kpi-icon kpi-icon-danger" aria-hidden="true"><i class="bi bi-arrow-up-circle"></i></div>
+            </div>
+            <div class="kpi-value" aria-label="{{ statistics.total_out ?? 0 }} sorties">{{ statistics.total_out ?? 0 }}</div>
+            <div class="kpi-label">Sorties totales</div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-header">
+                <div class="kpi-icon kpi-icon-warning" aria-hidden="true"><i class="bi bi-sliders"></i></div>
+            </div>
+            <div class="kpi-value" aria-label="{{ statistics.total_adjustments ?? 0 }} ajustements">{{ statistics.total_adjustments ?? 0 }}</div>
+            <div class="kpi-label">Ajustements</div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-header">
+                <div class="kpi-icon kpi-icon-info" aria-hidden="true"><i class="bi bi-arrow-counterclockwise"></i></div>
+            </div>
+            <div class="kpi-value" aria-label="{{ statistics.total_returns ?? 0 }} retours">{{ statistics.total_returns ?? 0 }}</div>
+            <div class="kpi-label">Retours</div>
+        </div>
+    </div>
+
+    {# ── MOVEMENTS TABLE ─────────────────────────────────────────────────── #}
+    <div class="card mb-6">
+        <div class="card-header">
+            <h2 class="card-title">
+                <i class="bi bi-list-check me-2 text-primary" aria-hidden="true"></i>Mouvements de la période
+            </h2>
+            <span class="products-count-badge" aria-live="polite">{{ movements|length }} mouvements</span>
+        </div>
+        <div class="card-body p-products">
+            {% if movements is empty %}
+                <div class="products-empty" role="status">
+                    <div class="products-empty-icon" aria-hidden="true">
+                        <i class="bi bi-inbox"></i>
+                    </div>
+                    <h3 class="products-empty-title">Aucun mouvement sur cette période</h3>
+                </div>
+            {% else %}
+                <div class="table-container">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Produit</th>
+                                <th>Type</th>
+                                <th>Quantité</th>
+                                <th>Stock avant</th>
+                                <th>Stock après</th>
+                                <th>Raison</th>
+                                <th>Utilisateur</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for movement in movements %}
+                            <tr>
+                                <td>
+                                    <div class="text-sm">{{ movement.createdAt|date('d/m/Y') }}</div>
+                                    <div class="text-gray-500 text-sm">{{ movement.createdAt|date('H:i') }}</div>
+                                </td>
+                                <td>
+                                    {% if movement.product %}
+                                        <a href="{{ path('product_show', {id: movement.product.id}) }}"
+                                           class="fw-medium text-gray-900 hover:text-primary">
+                                            {{ movement.product.name }}
+                                        </a>
+                                    {% else %}
+                                        <span class="text-gray-500"><i class="bi bi-trash" aria-hidden="true"></i> Produit supprimé</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <span class="badge badge-{{ movement.typeBadgeClass }}">
+                                        <i class="{{ movement.typeIcon }} me-1" aria-hidden="true"></i>
+                                        {{ movement.typeLabel }}
+                                    </span>
+                                </td>
+                                <td>
+                                    {% if movement.type == 'IN' or movement.type == 'RETURN' %}
+                                        <span class="fw-medium text-success">+{{ movement.quantity }}</span>
+                                    {% elseif movement.type == 'OUT' %}
+                                        <span class="fw-medium text-danger">-{{ movement.quantity }}</span>
+                                    {% else %}
+                                        <span class="fw-medium text-warning">{{ movement.quantity }}</span>
+                                    {% endif %}
+                                </td>
+                                <td class="text-center">
+                                    <span class="badge badge-gray">{{ movement.previousQuantity }}</span>
+                                </td>
+                                <td class="text-center">
+                                    <span class="badge badge-primary">{{ movement.newQuantity }}</span>
+                                </td>
+                                <td>
+                                    <span class="text-sm">{{ movement.reason|default('Non spécifié')|slice(0, 40) }}{% if movement.reason|default('Non spécifié')|length > 40 %}...{% endif %}</span>
+                                </td>
+                                <td>
+                                    {% if movement.user %}
+                                        <span class="text-sm">{{ movement.user.email|split('@')[0] }}</span>
+                                    {% else %}
+                                        <span class="text-gray-500"><i class="bi bi-person-x" aria-hidden="true"></i> Utilisateur supprimé</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    {# ── EXPORT ACTIONS ──────────────────────────────────────────────────── #}
+    <div class="card">
+        <div class="card-body text-center">
+            <h5 class="fw-semibold mb-3">Exporter ce rapport</h5>
+            <div class="btn-group" role="group">
+                <button type="button" class="btn btn-secondary" onclick="window.print()">
+                    <i class="bi bi-printer me-2" aria-hidden="true"></i>
+                    Imprimer
+                </button>
+                <button type="button" class="btn btn-secondary" onclick="alert('Fonction d\'export Excel à implémenter')">
+                    <i class="bi bi-file-earmark-excel me-2" aria-hidden="true"></i>
+                    Excel
+                </button>
+                <button type="button" class="btn btn-secondary" onclick="alert('Fonction d\'export PDF à implémenter')">
+                    <i class="bi bi-file-earmark-pdf me-2" aria-hidden="true"></i>
+                    PDF
+                </button>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<style>
+    @media print {
+        .btn, .card-header {
+            display: none !important;
+        }
+        .card {
+            border: none !important;
+        }
+    }
+</style>
+{% endblock %}
